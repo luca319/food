@@ -374,7 +374,6 @@ textarea::placeholder{color:var(--mut)}
 .lnote .nt.w{flex-basis:100%}
 .lacts{display:grid;gap:8px;margin-top:8px}
 .lacts .btn{width:100%}
-.card>.lnote{padding-right:52px}
 .card.own .info h3{min-height:42px}
 .dbody .lnote{margin-top:14px}
 .eyebrow.own{color:var(--ink2)}
@@ -1232,7 +1231,7 @@ function lparts(p) {
   }
   return { links, txt };
 }
-/* his note: any words stay under the name; each link is a full-size button below Google Maps */
+/* his note: shown only on the More info page; each link is a full-size button below Google Maps */
 function lnoteHTML(p) {
   const t = lparts(p).txt.join(' ').trim();
   return t ? `<p class="lnote">${esc(t)}</p>` : '';
@@ -1246,10 +1245,10 @@ function cardHTML(p, t) {
   const tags = (p.isNew ? '<span class="tag new">New in 2027</span>' : '') + (k.v ? `<span class="tag ok">${ic('chk')}Been here</span>` : '');
   return `<article class="card${p.own ? ' own' : ''}" data-id="${p.id}">`
     + `<a class="info" href="#p${p.id}"><h3>${esc(p.name)}</h3>${p.own ? '' : `<p class="cl">${cmeta(p, t)}</p>`}${bdgHTML(p)}</a>`
-    + lnoteHTML(p) + svHTML(p, k) + cardMedia(p)
+    + svHTML(p, k) + cardMedia(p)
     + (p.own ? '' : `<p class="addr">${esc(fullAddr(p))}</p>`) + (tags ? `<p class="tags">${tags}</p>` : '')
     + `<div class="acts"><a class="btn mi" href="#p${p.id}">More info${ic('chev')}</a>`
-    + `<a class="btn pri" href="${esc(gmLink(p))}" ${ext}>${ic('place')}Google Maps</a></div>` + lbtnHTML(p) + '</article>';
+    + `<a class="btn pri" href="${esc(gmLink(p))}" ${ext}>${ic('place')}Google Maps</a></div></article>`;
 }
 /* update a card in place, keeping its Google photo or map so it does not load again */
 function patchCard(c, p) {
