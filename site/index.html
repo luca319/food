@@ -372,6 +372,8 @@ textarea::placeholder{color:var(--mut)}
 .lnote a svg{width:18px;height:18px;flex:none;fill:currentColor}
 .lnote a:active{transform:scale(.97)}
 .lnote .nt.w{flex-basis:100%}
+.lacts{display:grid;gap:8px;margin-top:8px}
+.lacts .btn{width:100%}
 .card>.lnote{padding-right:52px}
 .card.own .info h3{min-height:42px}
 .dbody .lnote{margin-top:14px}
@@ -1215,19 +1217,29 @@ function linkLabel(u) {
   if (/(^|\.)xiaohongshu\.com$|^xhslink\.com$/.test(h)) return { l: 'Xiaohongshu', i: 'link' };
   return { l: h || 'Link', i: 'link' };
 }
-function lnoteHTML(p) {
-  const s = String(p.lnote || '').trim();
-  if (!s) return '';
-  let out = '', i = 0;
-  for (const m of s.matchAll(URL_RE)) {
-    const u = m[0].replace(/[).,;:!?\]]+$/, ''), pre = s.slice(i, m.index).trim(), L = linkLabel(u);
-    if (pre) out += `<span class="nt${pre.length > 20 ? ' w' : ''}">${esc(pre)}</span>`;
-    out += `<a href="${esc(u)}" ${ext}>${ic(L.i)}${esc(L.l)}</a>`;
-    i = m.index + u.length;
+function lparts(p) {
+  const s = String(p.lnote || '').trim(), links = [], txt = [];
+  let i = 0;
+  if (s) {
+    for (const m of s.matchAll(URL_RE)) {
+      const u = m[0].replace(/[).,;:!?\]]+$/, ''), pre = s.slice(i, m.index).trim();
+      if (pre) txt.push(pre);
+      links.push(u);
+      i = m.index + u.length;
+    }
+    const rest = s.slice(i).trim();
+    if (rest) txt.push(rest);
   }
-  const rest = s.slice(i).trim();
-  if (rest) out += `<span class="nt${rest.length > 20 ? ' w' : ''}">${esc(rest)}</span>`;
-  return `<p class="lnote">${out}</p>`;
+  return { links, txt };
+}
+/* his note: any words stay under the name; each link is a full-size button below Google Maps */
+function lnoteHTML(p) {
+  const t = lparts(p).txt.join(' ').trim();
+  return t ? `<p class="lnote">${esc(t)}</p>` : '';
+}
+function lbtnHTML(p) {
+  const ls = lparts(p).links;
+  return ls.length ? '<div class="lacts">' + ls.map((u) => { const L = linkLabel(u); return `<a class="btn pri" href="${esc(u)}" ${ext}>${ic(L.i)}${esc(L.l)}</a>`; }).join('') + '</div>' : '';
 }
 function cardHTML(p, t) {
   const k = pick(p.id);
@@ -1237,7 +1249,7 @@ function cardHTML(p, t) {
     + lnoteHTML(p) + svHTML(p, k) + cardMedia(p)
     + (p.own ? '' : `<p class="addr">${esc(fullAddr(p))}</p>`) + (tags ? `<p class="tags">${tags}</p>` : '')
     + `<div class="acts"><a class="btn mi" href="#p${p.id}">More info${ic('chev')}</a>`
-    + `<a class="btn pri" href="${esc(gmLink(p))}" ${ext}>${ic('place')}Google Maps</a></div></article>`;
+    + `<a class="btn pri" href="${esc(gmLink(p))}" ${ext}>${ic('place')}Google Maps</a></div>` + lbtnHTML(p) + '</article>';
 }
 /* update a card in place, keeping its Google photo or map so it does not load again */
 function patchCard(c, p) {
@@ -1492,7 +1504,7 @@ function sheetHTML(p) {
     + `<h2 id="dName">${esc(p.name)}</h2><p class="meta">${meta}</p><p class="st dst">${stHTML(status(p, t))}</p>`
     + (tags ? `<p class="tags">${tags}</p>` : '') + lnoteHTML(p)
     + `<div class="dacts"><a class="btn pri" href="${esc(gmLink(p))}" ${ext}>${ic('place')}Google Maps</a>`
-    + (tel ? `<a class="btn" href="tel:${esc(tel)}">${ic('phone')}Call</a>` : '') + `</div>`
+    + (tel ? `<a class="btn" href="tel:${esc(tel)}">${ic('phone')}Call</a>` : '') + `</div>` + lbtnHTML(p)
     + (pan ? gPanelHTML(p) : '') + ilistHTML(p, pan)
     + (gOff ? '' : `<div class="blk"><h3>Location</h3><div class="ph map tall"><iframe src="${esc(embedURL(p))}" loading="lazy" title="Map of ${esc(p.name)}" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></div>`)
     + `<div class="blk"><h3><label for="dNote">My note</label></h3><textarea id="dNote" maxlength="2000" placeholder="What to order, where to park, who to bring">${esc(k.n)}</textarea><p class="hint" id="dNoteS"></p></div>`
@@ -1506,7 +1518,7 @@ function ownSheetHTML(p) {
     + `<button type="button" class="round" id="dSave" aria-pressed="${k.s}" aria-label="${k.s ? 'Saved' : 'Save'}"><span class="c">${ic(k.s ? 'heart' : 'heartO')}</span></button></div>`
     + `<div class="dbody"><p class="eyebrow own">${ic('bmk', 'g')}From Lucas</p>`
     + `<h2 id="dName">${esc(p.name)}</h2>` + lnoteHTML(p)
-    + `<div class="dacts"><a class="btn pri" href="${esc(gmLink(p))}" ${ext}>${ic('place')}Google Maps</a></div>`
+    + `<div class="dacts"><a class="btn pri" href="${esc(gmLink(p))}" ${ext}>${ic('place')}Google Maps</a></div>` + lbtnHTML(p)
     + (pan ? gInfoHTML(p) : '') + ilistHTML(p, pan)
     + (gOff ? '' : `<div class="blk"><h3>Location</h3><div class="ph map tall"><iframe src="${esc(embedURL(p))}" loading="lazy" title="Map of ${esc(p.name)}" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></div>`)
     + `<div class="blk"><h3><label for="dNote">My note</label></h3><textarea id="dNote" maxlength="2000" placeholder="What to order, where to park, who to bring">${esc(k.n)}</textarea><p class="hint" id="dNoteS"></p></div>`
