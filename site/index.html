@@ -217,6 +217,7 @@ footer b{font-weight:600;color:var(--ink2)}
 .ph .p{position:relative;display:block;min-width:0;background:#f1eeea center/cover no-repeat;text-decoration:none}
 .ph .b{grid-row:1 / span 2}
 .ph.n1{grid-template-columns:1fr}
+.ph.n1 .by{max-width:calc(100% - 24px)}
 .ph.n2 .p:not(.b){grid-row:1 / span 2}
 .ph.ill{grid-template-columns:1fr;grid-template-rows:1fr}
 .ph.ill .b{display:grid;place-items:center;background:var(--tile)}
@@ -905,7 +906,7 @@ async function gFetch(p) {
   }
   const pl = new Place({ id: pid, requestedLanguage: 'en', requestedRegion: 'my' });
   try { await pl.fetchFields({ fields: GF }); } catch (e) { await pl.fetchFields({ fields: GF_MIN }); }
-  const ph = (pl.photos || []).slice(0, 3).map((x, i) => {
+  const ph = (pl.photos || []).slice(0, 1).map((x, i) => {
     const a = (x.authorAttributions || [])[0] || {};
     return { u: x.getURI({ maxWidth: i ? 480 : 1000 }), by: a.displayName || '', byu: a.uri || '' };
   });
@@ -967,7 +968,7 @@ function phHTML(p, g, k) {
       + `<a class="by" href="${esc(f.byu || link)}" ${ext}>Google Maps${f.by ? ' · Photo: ' + esc(f.by) : ''}</a>${bd}${sv}</div>`;
   }
   if (gOff || g) return `<div class="ph ill"><a class="p b" href="${esc(link)}" ${ext} aria-label="Photos and reviews of ${esc(p.name)} on Google Maps">${ill(p.kind)}</a>${bd}${sv}</div>`;
-  return `<div class="ph ld"><span class="p b"></span><span class="p"></span><span class="p"></span>${bd}${sv}</div>`;
+  return `<div class="ph ld n1"><span class="p b"></span>${bd}${sv}</div>`;
 }
 function smetaHTML(p, g) {
   const ok = g && g.st === 'ok';
