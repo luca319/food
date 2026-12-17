@@ -367,6 +367,17 @@ textarea::placeholder{color:var(--mut)}
 #toast{position:fixed;left:50%;bottom:28px;z-index:60;width:max-content;max-width:calc(100% - 40px);padding:13px 20px;border-radius:24px;background:var(--ink);color:#fff;font-size:14.5px;font-weight:500;opacity:0;pointer-events:none;transform:translate(-50%,8px);transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+.lnote{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;font-size:14.5px;line-height:1.45;color:var(--ink2)}
+.lnote a{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px 0 10px;border-radius:17px;background:var(--soft);color:var(--ink);font-size:14px;font-weight:600;letter-spacing:-.005em;text-decoration:none;white-space:nowrap;transition:transform .12s}
+.lnote a svg{width:18px;height:18px;flex:none;fill:currentColor}
+.lnote a:active{transform:scale(.97)}
+.lnote .nt.w{flex-basis:100%}
+.card>.lnote{padding-right:52px}
+.card.own .info h3{min-height:42px}
+.dbody .lnote{margin-top:14px}
+.eyebrow.own{color:var(--ink2)}
+.eyebrow.own .g{fill:var(--ink2)}
+.gwrap.ginfo{min-height:220px}
 </style>
 </head>
 <body>
@@ -730,6 +741,9 @@ const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
   .replace(/\bbkt\b/g, 'bak kut teh');
 
 const PATH = {
+  bmk: 'M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15-5-2.18L7 18V5h10v13z',
+  play: 'M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z',
+  link: 'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z',
   star: 'M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
   face: 'M11.99 2C6.47 2 2 6.47 2 12s4.47 10 9.99 10S22 17.53 22 12 17.52 2 11.99 2zM8.5 8c.83 0 1.5.67 1.5 1.5S9.33 11 8.5 11 7 10.33 7 9.5 7.67 8 8.5 8zM12 18c-2.28 0-4.22-1.66-5-4h10c-.78 2.34-2.72 4-5 4zm3.5-7c-.83 0-1.5-.67-1.5-1.5S14.67 8 15.5 8s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z',
   fork: 'M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z',
@@ -835,6 +849,22 @@ for (const C of CITIES) {
     P.push({ id: String(id), name, d: d || '', city: C.id, region, street, postal, tel, lat: +lat, lng: +lng, cu: cu || '', price: +price || 0, resv: resv === 'Y', hours: parseHours(hours), slug, area, tags, addr, key, kind: (DISH.find((c) => c.id === tags[0]) || {}).k || kindOf(name, cu), isNew: NEW.has(String(id)), award: AWARD[id] || '' });
   }
 }
+/* v9: Lucas's own lists, copied from his Google Maps list ("From Lucas"). Each entry keeps only the
+   Google place ID, the name as saved in his list and his note; Google's photo, rating and details load
+   live on the page and are never stored. A place that is also in the guide keeps its guide entry and
+   gets his note. They stay out of All places and the guide counts until he says where they go. */
+const LISTS = {"penang":[{"n":"Hean Char Koay Teow","pid":"ChIJY68kNQDDSjARtlYbLvfB4Xk","note":"https://www.facebook.com/share/r/1ACBgQ9xhq/","id":"L2fhma8qj5f"},{"n":"888 Hokkien Mee","pid":"ChIJX5fJ3pTDSjARZ6OGFpS0Res","note":"https://www.facebook.com/share/r/1CKTrzLeWc/","mid":"1207765"},{"n":"Mutiara Selera (Pearl Restaurant)","pid":"ChIJCSF6h4LBSjARTjXVFK3GcTo","note":"","id":"L54vc5m0u9"},{"n":"Restoran Chop Soon Lee","pid":"ChIJZUMkYs22SjARkpBTuA3vI_E","note":"https://www.facebook.com/share/v/19LC5LdbbW/","id":"Ll807midt7"},{"n":"Ng Kee Cake Shop","pid":"ChIJkzebLpHDSjARyThv8Vhp5BI","note":"","id":"L1pdy5utirb"},{"n":"Nibong Tebal Curry Prawn (Lim Aik Chew Coffee Shop)","pid":"ChIJjyFqVD2wSjAReGX73IXPI2E","note":"https://www.facebook.com/share/v/1CqTFdAaGt/","id":"L2os47f6rxo"},{"n":"Pitt Street Koay Teow soup","pid":"ChIJ7UTz6JPDSjAR7CjvONPM4lY","note":"","mid":"1202429"},{"n":"Bao Teck Tea House","pid":"ChIJbdu480bDSjARpDc2Gf_hlIQ","note":"","mid":"1203753"},{"n":"青屋 Restoran Rumah Hijau (Green House)","pid":"ChIJlWR9wTPJSjARrsnhCpXriVc","note":"https://www.facebook.com/share/r/1HW6wtvtpx/","id":"L1z5y834p5d"},{"n":"Hock Seng Rojak","pid":"ChIJETBA6-vDSjARqIdDEO_nQFY","note":"https://www.facebook.com/share/v/1CB4FmTpKv/","id":"L19gxmg6vzz"},{"n":"义合豆蔻场 Kilang Buah Pala Ghee Hup","pid":"ChIJrXV6a4LpSjARiodV_aOZq3M","note":"https://www.facebook.com/share/v/14Wb4XPG5yQ/","id":"L1tvu1gk3y5"},{"n":"Root House by Gēn 根家菜","pid":"ChIJvW2-l__DSjAR992DAVFF_h0","note":"https://www.instagram.com/reel/DXyyjLzBUZG/","mid":"1253628"},{"n":"西天佛祖","pid":"ChIJJ9p6n_nqSjAR1SH8wbitpiQ","note":"https://www.facebook.com/share/r/1CcbxGbM7g/","id":"L3fdsgzkul"},{"n":"Green House Prawn Mee Corner","pid":"ChIJEeoN2ZfDSjAREBQDFHrIeSA","note":"","id":"Lcvhadq9pl"},{"n":"92 Armenian 打铜仔","pid":"ChIJHwsijJHDSjARlYuyTqmKG7w","note":"","id":"L2jhsf7dvc6"},{"n":"佳珍饼家 JIA ZHEN PG ENTERPRISE","pid":"ChIJ_T-JwITDSjARnQn5xaqiOPw","note":"","id":"L1x35t6waz7"},{"n":"Tai Tong Restaurant","pid":"ChIJwyXc2ZDDSjARXV_GEe7Gp5s","note":"https://www.facebook.com/share/r/1XCPTLQBUN/","id":"L1o3t5c0wog"},{"n":"春姨Curry Puff 住家","pid":"ChIJCaDDuYDJSjAR7PDEPqOxYT0","note":"https://www.facebook.com/share/v/1Fv5KzvjXJ/","id":"L6ov4tkbb0"},{"n":"Berapit Hawker Centre","pid":"ChIJg6SNAM7ISjARyu9NZGOfquE","note":"https://www.facebook.com/share/v/1Fv5KzvjXJ/","id":"L4a0b7l5cq"},{"n":"Restaurant Soon Chi","pid":"ChIJQ9g-Dtq2SjARx6MH5_Q9bt4","note":"","id":"L1z5myuz9gy"},{"n":"Toh Soon Cafe","pid":"ChIJS9h415DDSjARG6LwCkKvi0o","note":"https://www.facebook.com/share/v/1TQp9nYWT8/","id":"L297yiychi8"},{"n":"Laksa King","pid":"ChIJvdq7g7XJSjARiuk1Gg9GCEY","note":"https://www.facebook.com/share/v/1HoavzNf8Y/","id":"L1p08rct3jr"},{"n":"Ang Hoay Lor Restaurant 洪火爐餐館","pid":"ChIJy6kpd-rDSjARO0VbsVyaLsg","note":"https://www.facebook.com/share/r/1LqtA7kaFg/","id":"Lkun2liwhr"},{"n":"Swatow Lane Ice Kacang","pid":"ChIJFZo7UL3DSjAR2pNj10ZDa3U","note":"https://www.facebook.com/share/r/18Vxg19ACK/","id":"L5ca7qwmi0"},{"n":"Yoong Kee Eating Shop","pid":"ChIJd2T54ZTISjARSpIS7NJfjls","note":"https://www.facebook.com/share/r/1ENPSs47kg/","id":"L1k4xnm2g6s"},{"n":"Kew Ong Yeah B.M","pid":"ChIJeRAv_PLISjARNMvcDfhKvOc","note":"https://www.facebook.com/share/v/1MxRH1iLgw/","id":"L2pc6oiofsa"},{"n":"Umi Umi Penang (The Chronicle Of Penang)","pid":"ChIJiWRtTjnDSjARAJZl7Z_IvnQ","note":"https://www.facebook.com/share/v/19rpNzcPab/","id":"L23j7o6w1hx"},{"n":"Lean Huat Hokkien Mee @ Kedai Kopi Swee Kong","pid":"ChIJn63-XAfDSjARL_AFzMv4HOg","note":"https://www.facebook.com/share/r/1BhZziFtki/","id":"L2nbkayqj7i"},{"n":"Teow Chew Restaurant 潮州饭店","pid":"ChIJGQgr6jnDSjAREQPR8yglj3c","note":"","id":"L2hanvqffes"},{"n":"No. 5 Char Koay Teow","pid":"ChIJfXM63r3DSjARWpiEDcecVAI","note":"","id":"Lue42xt9jv"},{"n":"Tea Hall","pid":"ChIJbbKi5LzDSjARW_-WyNy7KaQ","note":"https://www.facebook.com/share/v/1G6HpRSTov/","id":"L2230spq5md"},{"n":"Restoran Law Cheang Kee","pid":"ChIJyY0Z1kiwSjARX97WkED5OLM","note":"https://www.facebook.com/share/v/1AR5NQwjQY/","id":"L1x4ow360gr"},{"n":"Kedai Makanan Yee Heong","pid":"ChIJS9h415DDSjARSvyvv2QM8Ms","note":"https://www.facebook.com/share/v/1Ckpuya8qF/","id":"Lufg362533"},{"n":"義蓮鱼头米粉 Green Tomyam","pid":"ChIJMaFzFi7DSjAR-LkHvqoNrwU","note":"https://www.facebook.com/share/v/14H8vsvxRJS/","mid":"1207716"},{"n":"Ravi's Claypot Apom Manis","pid":"ChIJ7e0x0KnDSjAR9AquEHLqmds","note":"https://www.facebook.com/share/v/1BWHbsx7kF/","mid":"1215630"},{"n":"Tok Tok Mee Bamboo Noodle","pid":"ChIJHaF8BZHDSjAREoSbTAcBptI","note":"https://www.facebook.com/share/v/1Uw7KxmXbW/","mid":"1201645"},{"n":"雲吞面之家 Pulau Tikus Wan Tan Mee House","pid":"ChIJz9s90KnDSjARQLTw3NdWcOQ","note":"https://www.facebook.com/share/v/1DAUaXbwHH/","id":"L1xk7vtwkv4"},{"n":"Ah Boy Koay Teow Th'ng","pid":"ChIJmW5i3pnDSjARMkOT6CFlMkY","note":"https://www.facebook.com/share/v/1KZZSkiSvo/","id":"L1pdlvdiuyp"},{"n":"Bridge Street Prawn Noodle","pid":"ChIJNXVcbpPDSjARST3vyTVHMp0","note":"https://www.facebook.com/share/r/17fQ8PUCTd/","mid":"1202485"},{"n":"Bee See Heong 美时香餐室","pid":"ChIJ2Vf3SBXESjARqnaKtsasE8w","note":"https://www.facebook.com/share/v/17TzUVNek2/","mid":"1203682"},{"n":"Corner 21","pid":"ChIJXcSPD4PBSjAR427sY2LaYWM","note":"https://www.instagram.com/share/BAXNXSeakZ","id":"L2qz0w8jd06"},{"n":"Penang Road Famous Laksa","pid":"ChIJPdKG7JbDSjARYg9PFXn5Fj0","note":"","mid":"1201643"},{"n":"文仔手工包 Mun Zai Handmade Bao Corner","pid":"ChIJ_-d9-MPDSjARyrKYsopReI4","note":"https://www.facebook.com/share/r/1QFDuuhxNh/","id":"Lgymbk6zuw"},{"n":"Moh Teng Pheow Nyonya Koay","pid":"ChIJqwuwTZDDSjARNDm2lNtNuic","note":"https://www.facebook.com/share/v/1Jg8NdwiwH/","mid":"1202430"},{"n":"Fatt Chye Wang","pid":"ChIJiwWk9JDDSjARSpPHfIlMIEM","note":"https://www.facebook.com/share/r/1CPxQ9H4Qz/","id":"L25ebla0sln"},{"n":"Eastern & Oriental Hotel (Heritage Wing)","pid":"ChIJqwgwB5vDSjAR-_JigEODOw8","note":"","id":"L107ddcgl9y"},{"n":"Chok Kee Porridge Cafe","pid":"ChIJh-hWwZbDSjAR6K2-cUkQ69E","note":"https://www.facebook.com/share/r/1MqyansqKs/","id":"Ldl54lbcsg"}]};
+const URL_RE = /https?:\/\/[^\s<>"']+/g;
+const noteTxt = (s) => String(s || '').replace(URL_RE, ' ').replace(/\s+/g, ' ').trim();
+for (const C of CITIES) {
+  for (const L of (Array.isArray(LISTS[C.id]) ? LISTS[C.id] : [])) {
+    const note = String(L.note || ''), g = L.mid ? P.find((p) => p.id === L.mid) : null;
+    if (g) { g.lucas = true; g.lnote = note; g.key += ' ' + norm(String(L.n || '') + ' ' + noteTxt(note) + ' from lucas'); continue; }
+    if (!L.id || !L.pid) continue;
+    P.push({ id: L.id, name: String(L.n || ''), d: '', city: C.id, region: '', street: '', postal: '', tel: '', lat: NaN, lng: NaN, cu: '', price: 0, resv: false, hours: null, slug: '', area: '', tags: [], addr: '', key: norm([L.n, noteTxt(note), C.name, 'from lucas'].join(' ')), kind: kindOf(String(L.n || ''), ''), isNew: false, award: '', own: true, lucas: true, lnote: note, pid: String(L.pid) });
+  }
+}
+const isGuide = (p) => !p.own;
 const byId = new Map(P.map((p) => [p.id, p]));
 
 /* saved picks and the last city: this browser first, then the page's own store when it answers */
@@ -906,7 +936,7 @@ const fmtD = (m) => (m < 950 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFix
 /* links */
 const plainName = (p) => p.name.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
 const dirURL = (p) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving&dir_action=navigate`;
-const gmURL = (p) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(plainName(p) + ', ' + p.street + ', ' + (p.postal ? p.postal + ' ' : '') + cityOf(p.city).name)}`;
+const gmURL = (p) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.own ? plainName(p) + ', ' + cityOf(p.city).name : plainName(p) + ', ' + p.street + ', ' + (p.postal ? p.postal + ' ' : '') + cityOf(p.city).name)}`;
 const wazeURL = (p) => `https://waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes`;
 const michURL = (p) => `https://guide.michelin.com/my/en/pulau-pinang/${p.region === 'SP' ? 'seberang-perai' : 'my-george-town'}/restaurant/${encodeURIComponent(p.slug)}`;
 const ext = 'target="_blank" rel="noopener"';
@@ -936,9 +966,10 @@ let gpOff = false;
    10,000 free a month), so a loaded one is kept and reused when the list redraws.
    If Google fails, the card shows the free map instead. */
 const GCARD = true;
+const GCX = true;
 let gcOff = false, gcErrs = 0;
 const gcHost = new Map();
-const pidOf = (p) => GPIDS[p.id] || '';
+const pidOf = (p) => p.pid || GPIDS[p.id] || '';
 const gmLink = (p) => gmURL(p) + (pidOf(p) ? '&query_place_id=' + encodeURIComponent(pidOf(p)) : '');
 function fullAddr(p) {
   const C = cityOf(p.city), parts = String(p.street || '').split(', ').filter(Boolean), town = p.area || C.home;
@@ -993,7 +1024,7 @@ function gcToMap(w) {
 function gcFill(w) {
   if (w.classList.contains('on') || !w.isConnected) return;
   if (gcOff) { gcToMap(w); return; }
-  const pid = w.dataset.pid, h = gcHost.get(pid);
+  const pid = w.dataset.pid, h = gcHost.get(pid), c0 = w.closest('.card'), own = !!(c0 && (byId.get(c0.dataset.id) || {}).own);
   if (h && !h.isConnected) { w.replaceWith(h); return; }
   w.classList.add('on');
   gcHost.set(pid, w);
@@ -1014,6 +1045,7 @@ function gcFill(w) {
     w.innerHTML = '<gmp-place-details-compact orientation="vertical">'
       + `<gmp-place-details-place-request place="${esc(pid)}"></gmp-place-details-place-request>`
       + '<gmp-place-media></gmp-place-media><gmp-place-rating></gmp-place-rating>'
+      + (own && GCX ? '<gmp-place-type></gmp-place-type><gmp-place-price></gmp-place-price><gmp-place-open-now-status></gmp-place-open-now-status>' : '')
       + '<gmp-place-attribution light-scheme-color="gray" dark-scheme-color="white"></gmp-place-attribution>'
       + '</gmp-place-details-compact>';
     el = w.firstElementChild;
@@ -1146,12 +1178,14 @@ function heroHTML(p) {
 
 /* categories of a city: guide groups first, then new places, then dishes; only those with places */
 function catsFor(city) {
-  const ps = P.filter((p) => p.city === city);
+  const all = P.filter((p) => p.city === city), ps = all.filter(isGuide);
   const out = [{ id: 'all', s: 'All places', l: 'All places', n: ps.length }];
   for (const d of ['1', 'b', 's']) { const n = ps.filter((p) => p.d === d).length; if (n) out.push({ id: d, s: DIST[d].s, l: DIST[d].l, n, g: DIST[d].i }); }
   const nn = ps.filter((p) => p.isNew).length;
   if (nn) out.push({ id: 'new', s: 'New in 2027', l: 'New in 2027', n: nn, g: 'spark' });
   for (const c of DISH) { const n = ps.filter((p) => p.tags.includes(c.id)).length; if (n) out.push({ id: c.id, s: c.l, l: c.l, n, k: c.k, t: c.t, dish: true }); }
+  const nl = all.filter((p) => p.lucas).length;
+  if (nl) out.push({ id: 'lucas', s: 'From Lucas', l: 'From Lucas', n: nl, own: true });
   return out;
 }
 const catOf = (city, id) => catsFor(city).find((c) => c.id === id) || null;
@@ -1159,7 +1193,7 @@ const CDESC = { '1': 'High quality cooking', b: 'Good food at moderate prices', 
 const SLUG = { '1': 'star', b: 'bib', s: 'selected' };
 const slugOf = (id) => SLUG[id] || id;
 const catFrom = (s) => Object.keys(SLUG).find((k) => SLUG[k] === s) || s;
-const inCat = (p, c) => c === 'all' || (c === 'new' ? p.isNew : (p.d === c || p.tags.includes(c)));
+const inCat = (p, c) => (c === 'all' ? !p.own : c === 'lucas' ? !!p.lucas : !p.own && (c === 'new' ? p.isNew : (p.d === c || p.tags.includes(c))));
 
 /* rendering */
 const listEl = $('#list'), sheet = $('#sheet'), scrim = $('#scrim'), drawer = $('#drawer'), dscrim = $('#dscrim'), tsheet = $('#tsheet'), tscrim = $('#tscrim'), menuBtn = $('#menuBtn');
@@ -1168,13 +1202,40 @@ function metaHTML(p) {
   const D = DIST[p.d];
   return (D ? glyph(p.d, 'g') : '') + [D ? `<span class="dn">${D.s}</span>` : '', esc(p.cu), priceTxt(p.price)].filter(Boolean).join(' · ');
 }
+function linkLabel(u) {
+  let h = '';
+  try { h = new URL(u).hostname.toLowerCase().replace(/^(www|m|web|mobile)\./, ''); } catch (e) { return { l: 'Link', i: 'link' }; }
+  if (/(^|\.)facebook\.com$|^fb\.(watch|me|com)$/.test(h)) {
+    const m = /\/share\/([rvp])\//.exec(u) || /\/(reel|videos?|watch|posts?)\b/.exec(u), k = m ? m[1][0] : '';
+    return { l: 'Facebook' + ({ r: ' reel', v: ' video', w: ' video', p: ' post' }[k] || ''), i: k === 'r' || k === 'v' || k === 'w' || h === 'fb.watch' ? 'play' : 'link' };
+  }
+  if (/(^|\.)instagram\.com$/.test(h)) return { l: 'Instagram', i: /\/reels?\//.test(u) ? 'play' : 'link' };
+  if (/(^|\.)tiktok\.com$/.test(h)) return { l: 'TikTok', i: 'play' };
+  if (/(^|\.)youtube\.com$|^youtu\.be$/.test(h)) return { l: 'YouTube', i: 'play' };
+  if (/(^|\.)xiaohongshu\.com$|^xhslink\.com$/.test(h)) return { l: 'Xiaohongshu', i: 'link' };
+  return { l: h || 'Link', i: 'link' };
+}
+function lnoteHTML(p) {
+  const s = String(p.lnote || '').trim();
+  if (!s) return '';
+  let out = '', i = 0;
+  for (const m of s.matchAll(URL_RE)) {
+    const u = m[0].replace(/[).,;:!?\]]+$/, ''), pre = s.slice(i, m.index).trim(), L = linkLabel(u);
+    if (pre) out += `<span class="nt${pre.length > 20 ? ' w' : ''}">${esc(pre)}</span>`;
+    out += `<a href="${esc(u)}" ${ext}>${ic(L.i)}${esc(L.l)}</a>`;
+    i = m.index + u.length;
+  }
+  const rest = s.slice(i).trim();
+  if (rest) out += `<span class="nt${rest.length > 20 ? ' w' : ''}">${esc(rest)}</span>`;
+  return `<p class="lnote">${out}</p>`;
+}
 function cardHTML(p, t) {
   const k = pick(p.id);
   const tags = (p.isNew ? '<span class="tag new">New in 2027</span>' : '') + (k.v ? `<span class="tag ok">${ic('chk')}Been here</span>` : '');
-  return `<article class="card" data-id="${p.id}">`
-    + `<a class="info" href="#p${p.id}"><h3>${esc(p.name)}</h3><p class="cl">${cmeta(p, t)}</p>${bdgHTML(p)}</a>`
-    + svHTML(p, k) + cardMedia(p)
-    + `<p class="addr">${esc(fullAddr(p))}</p>${tags ? `<p class="tags">${tags}</p>` : ''}`
+  return `<article class="card${p.own ? ' own' : ''}" data-id="${p.id}">`
+    + `<a class="info" href="#p${p.id}"><h3>${esc(p.name)}</h3>${p.own ? '' : `<p class="cl">${cmeta(p, t)}</p>`}${bdgHTML(p)}</a>`
+    + lnoteHTML(p) + svHTML(p, k) + cardMedia(p)
+    + (p.own ? '' : `<p class="addr">${esc(fullAddr(p))}</p>`) + (tags ? `<p class="tags">${tags}</p>` : '')
     + `<div class="acts"><a class="btn mi" href="#p${p.id}">More info${ic('chev')}</a>`
     + `<a class="btn pri" href="${esc(gmLink(p))}" ${ext}>${ic('place')}Google Maps</a></div></article>`;
 }
@@ -1190,15 +1251,15 @@ function patchCard(c, p) {
   kids.slice(i + 1).reverse().forEach((el) => om.after(el));
 }
 function vis() {
-  const t = at(), words = norm(S.q).split(/\s+/).filter(Boolean), inCity = S.view === 'city' || S.view === 'cat';
+  const t = at(), words = norm(S.q).split(/\s+/).filter(Boolean), inCity = S.view === 'city' || S.view === 'cat', lp = S.view === 'cat' && S.cat === 'lucas';
   return P.filter((p) => (S.view === 'saved' ? pick(p.id).s : S.view === 'been' ? pick(p.id).v : S.view === 'home' || (p.city === S.city && (S.view === 'city' || inCat(p, S.cat))))
-    && (!inCity || !S.area || p.area === S.area)
-    && (!S.open || openAt(p, t.d, t.m))
+    && (!inCity || lp || !S.area || p.area === S.area)
+    && (lp || !S.open || openAt(p, t.d, t.m))
     && words.every((w) => p.key.includes(w)));
 }
 function groups(v) {
   const byName = (a, b) => a.name.localeCompare(b.name);
-  if (S.view === 'cat' && S.cat !== 'all') return [{ t: '', g: v.slice().sort(byName) }];
+  if (S.view === 'cat' && S.cat !== 'all' && S.cat !== 'lucas') return [{ t: '', g: v.slice().sort(byName) }];
   if (S.view !== 'city' && S.view !== 'cat') {
     return CITIES.map((c) => ({ t: c.name, i: 'placeO', g: v.filter((p) => p.city === c.id).sort(byName) })).filter((x) => x.g.length);
   }
@@ -1244,11 +1305,11 @@ function renderHead() {
   let title;
   if (home) {
     title = 'Where to eat';
-    $('#hSub').textContent = CITIES.length + ' destinations · ' + placesTxt(P.length);
+    $('#hSub').textContent = CITIES.length + ' destinations · ' + placesTxt(P.filter(isGuide).length);
     $('#q').placeholder = 'Search all places';
   } else if (S.view === 'city') {
     title = C.name;
-    $('#hSub').textContent = C.sub(P.filter((p) => p.city === C.id).length);
+    $('#hSub').textContent = C.sub(P.filter((p) => p.city === C.id && isGuide(p)).length);
     $('#q').placeholder = 'Search ' + C.name;
   } else if (S.view === 'cat') {
     const c = catOf(S.city, S.cat) || { l: 'All places', s: 'All places', n: 0 };
@@ -1275,15 +1336,16 @@ function renderCity() {
   const el = $('#city'), show = S.view === 'city' && !S.q && hasPlaces(S.city);
   el.hidden = !show;
   if (!show) { el.innerHTML = ''; return; }
-  const cs = catsFor(S.city);
+  const cs = catsFor(S.city), lc = cs.find((c) => c.id === 'lucas');
   const tile = (c) => `<a class="ct" href="#${S.city}-${slugOf(c.id)}"><span class="cc">${c.g ? ic(c.g, 'gl') : c.t ? `<svg viewBox="0 0 96 96" aria-hidden="true"><use href="#${c.t}"/></svg>` : ill(c.k)}</span><span class="cl">${esc(c.s)}</span><span class="cn">${placesTxt(c.n)}</span></a>`;
   const grp = (t, xs) => (xs.length ? `<div class="cgrp"><h2>${esc(t)}</h2><div class="cgrid">${xs.map(tile).join('')}</div></div>` : '');
   el.innerHTML = grp('MICHELIN Guide 2027', cs.filter((c) => c.g)) + grp('Famous dishes', cs.filter((c) => c.dish))
-    + `<div class="lists"><a class="lrow" href="#${S.city}-all"><span class="c">${ic('list')}</span>All places<span class="n">${cs[0].n}</span>${ic('chev')}</a></div>`;
+    + `<div class="lists"><a class="lrow" href="#${S.city}-all"><span class="c">${ic('list')}</span>All places<span class="n">${cs[0].n}</span>${ic('chev')}</a>`
+    + (lc ? `<a class="lrow" href="#${S.city}-lucas"><span class="c">${ic('bmk')}</span>From Lucas<span class="n">${lc.n}</span>${ic('chev')}</a>` : '') + '</div>';
 }
 function renderFilters() {
   const C = cityOf(S.city), inCity = S.view === 'city' || S.view === 'cat';
-  $('#filters').hidden = ((S.view === 'home' || S.view === 'city') && !S.q) || (inCity && !hasPlaces(C.id));
+  $('#filters').hidden = ((S.view === 'home' || S.view === 'city') && !S.q) || (inCity && !hasPlaces(C.id)) || (S.view === 'cat' && S.cat === 'lucas');
   $('#fOpen').setAttribute('aria-pressed', S.open);
   $('#fOpen .l').textContent = S.when ? 'Open' : 'Open now';
   $('#fTime').setAttribute('aria-pressed', !!S.when);
@@ -1297,7 +1359,7 @@ function renderFilters() {
   $('#fArea').value = S.area;
   $('#areaW').classList.toggle('on', !!S.area);
 }
-const countTxt = (C) => { const n = P.filter((p) => p.city === C.id).length; return n ? placesTxt(n) : 'Coming soon'; };
+const countTxt = (C) => { const n = P.filter((p) => p.city === C.id && isGuide(p)).length || P.filter((p) => p.city === C.id).length; return n ? placesTxt(n) : 'Coming soon'; };
 const tileHTML = (C, cls, lazy) => `<a class="${cls}" href="#${C.id}" data-city="${C.id}">`
   + (C.img ? `<img src="${esc(C.img)}" alt="" width="960" height="960" decoding="async"${lazy ? ' loading="lazy"' : ''}>` : '')
   + `<span class="cap"><b>${esc(C.name)}</b><small>${esc(countTxt(C))}</small></span></a>`;
@@ -1390,7 +1452,18 @@ const gPanelHTML = (p) => '<div class="gwrap" id="gWrap"><gmp-place-details>'
   + '<gmp-place-popular-times></gmp-place-popular-times><gmp-place-reviews></gmp-place-reviews>'
   + '<gmp-place-attribution light-scheme-color="gray" dark-scheme-color="white"></gmp-place-attribution>'
   + '</gmp-place-details></div>';
+const gInfoHTML = (p) => '<div class="gwrap ginfo" id="gWrap"><gmp-place-details>'
+  + `<gmp-place-details-place-request place="${esc(pidOf(p))}"></gmp-place-details-place-request>`
+  + '<gmp-place-opening-hours></gmp-place-opening-hours><gmp-place-address></gmp-place-address>'
+  + '<gmp-place-phone-number></gmp-place-phone-number><gmp-place-website></gmp-place-website>'
+  + '<gmp-place-attribution light-scheme-color="gray" dark-scheme-color="white"></gmp-place-attribution>'
+  + '</gmp-place-details></div>';
 function ilistHTML(p, pan) {
+  if (p.own) {
+    return '<div class="ilist">' + (pan
+      ? `<a class="row" href="${esc(gmLink(p))}" ${ext}>${ic('starO')}<div><p class="lbl">Reviews and photos</p><p class="v">See them on Google Maps</p></div>${ic('ext')}</a>`
+      : `<a class="row" href="${esc(gmLink(p))}" ${ext}>${ic('clock')}<div><p class="lbl">Hours, address and reviews</p><p class="v">See them on Google Maps</p></div>${ic('ext')}</a>`) + '</div>';
+  }
   const t = at(), tel = telOf(p), full = fullAddr(p);
   const hrs = p.hours
     ? `<table class="hrs"><tbody>${DAYS.map((dn, i) => `<tr${i === t.d ? ' class="today"' : ''}><td>${FULLDAYS[i]}</td><td>${p.hours[i].length ? p.hours[i].map(([a, b]) => fmtT(a) + ' – ' + fmtT(b)).join('<br>') : 'Closed'}</td></tr>`).join('')}</tbody></table>`
@@ -1407,8 +1480,9 @@ function ilistHTML(p, pan) {
   return '<div class="ilist">' + (pan ? ['resv', 'mich'] : ['addr', 'tel', 'hrs', 'price', 'resv', 'mich', 'rev']).map((x) => R[x]).join('') + '</div>';
 }
 function sheetHTML(p) {
+  if (p.own) return ownSheetHTML(p);
   const t = at(), k = pick(p.id), D = DIST[p.d], tel = telOf(p), pan = GPANEL && !gOff && !gpOff && !!pidOf(p);
-  const near = P.filter((q) => q !== p && q.city === p.city).map((q) => [q, dist([p.lat, p.lng], [q.lat, q.lng])]).sort((a, b) => a[1] - b[1]).slice(0, 4);
+  const near = P.filter((q) => q !== p && q.city === p.city && !q.own).map((q) => [q, dist([p.lat, p.lng], [q.lat, q.lng])]).sort((a, b) => a[1] - b[1]).slice(0, 4);
   const tags = (p.isNew ? '<span class="tag new">New in 2027</span>' : '') + (p.award ? `<span class="tag">${esc(p.award)}</span>` : '') + p.tags.map((g) => `<span class="tag">${esc(dishLabel(g))}</span>`).join('');
   const meta = [priceTxt(p.price), esc(p.cu), esc(p.area)].filter(Boolean).join(' · ');
   return `<div class="dtop"><button type="button" class="round" id="dBack" aria-label="Back to the list">${ic('back')}</button>`
@@ -1416,7 +1490,7 @@ function sheetHTML(p) {
     + `<div class="dbody">`
     + (D ? `<p class="eyebrow">${glyph(p.d, 'g')}${esc(D.l)}</p>` : '')
     + `<h2 id="dName">${esc(p.name)}</h2><p class="meta">${meta}</p><p class="st dst">${stHTML(status(p, t))}</p>`
-    + (tags ? `<p class="tags">${tags}</p>` : '')
+    + (tags ? `<p class="tags">${tags}</p>` : '') + lnoteHTML(p)
     + `<div class="dacts"><a class="btn pri" href="${esc(gmLink(p))}" ${ext}>${ic('place')}Google Maps</a>`
     + (tel ? `<a class="btn" href="tel:${esc(tel)}">${ic('phone')}Call</a>` : '') + `</div>`
     + (pan ? gPanelHTML(p) : '') + ilistHTML(p, pan)
@@ -1424,6 +1498,19 @@ function sheetHTML(p) {
     + `<div class="blk"><h3><label for="dNote">My note</label></h3><textarea id="dNote" maxlength="2000" placeholder="What to order, where to park, who to bring">${esc(k.n)}</textarea><p class="hint" id="dNoteS"></p></div>`
     + `<button type="button" class="wide" id="dBeen" aria-pressed="${k.v}">${ic(k.v ? 'chk' : 'chkO')}<span class="l">${k.v ? 'Been here' : 'Mark as been here'}</span></button>`
     + (near.length ? `<div class="blk"><h3>Nearby <small>straight-line distance</small></h3><ul class="near">${near.map(([q, m]) => `<li><a href="#p${q.id}" data-near="${q.id}"><span><span class="nm">${esc(q.name)}</span><small>${metaHTML(q)}</small></span><em>${fmtD(m)}</em><span class="pic">${ill(q.kind)}</span></a></li>`).join('')}</ul></div>` : '')
+    + `</div>`;
+}
+function ownSheetHTML(p) {
+  const k = pick(p.id), pan = !gOff && !gpOff && !!pidOf(p);
+  return `<div class="dtop"><button type="button" class="round" id="dBack" aria-label="Back to the list">${ic('back')}</button>`
+    + `<button type="button" class="round" id="dSave" aria-pressed="${k.s}" aria-label="${k.s ? 'Saved' : 'Save'}"><span class="c">${ic(k.s ? 'heart' : 'heartO')}</span></button></div>`
+    + `<div class="dbody"><p class="eyebrow own">${ic('bmk', 'g')}From Lucas</p>`
+    + `<h2 id="dName">${esc(p.name)}</h2>` + lnoteHTML(p)
+    + `<div class="dacts"><a class="btn pri" href="${esc(gmLink(p))}" ${ext}>${ic('place')}Google Maps</a></div>`
+    + (pan ? gInfoHTML(p) : '') + ilistHTML(p, pan)
+    + (gOff ? '' : `<div class="blk"><h3>Location</h3><div class="ph map tall"><iframe src="${esc(embedURL(p))}" loading="lazy" title="Map of ${esc(p.name)}" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></div>`)
+    + `<div class="blk"><h3><label for="dNote">My note</label></h3><textarea id="dNote" maxlength="2000" placeholder="What to order, where to park, who to bring">${esc(k.n)}</textarea><p class="hint" id="dNoteS"></p></div>`
+    + `<button type="button" class="wide" id="dBeen" aria-pressed="${k.v}">${ic(k.v ? 'chk' : 'chkO')}<span class="l">${k.v ? 'Been here' : 'Mark as been here'}</span></button>`
     + `</div>`;
 }
 let gpErrs = 0;
