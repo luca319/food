@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food list</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-title" content="Food list">
+<meta name="referrer" content="no-referrer-when-downgrade">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;
+--ink:#111111;--ink2:#3d3d3d;--mut:#6f6f6f;--faint:#a1a1a1;--line:#ededed;--soft:#f4f4f4;--soft2:#e6e6e6;--tile:#f5f2ee;
+--red:#c0122c;--green:#167548;--amber:#b25b08;
+--serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body.lock{overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+svg{display:block}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.wrap{max-width:760px;margin:0 auto}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:#fff;transition:box-shadow .25s}
+.bar.sh{box-shadow:0 10px 24px -18px rgba(0,0,0,.35)}
+.bar .wrap{padding-top:12px}
+.sp{display:flex;align-items:center;height:52px;margin:0 16px;padding:0 4px;border:1px solid #e9e9e9;border-radius:26px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.06);transition:border-color .2s,box-shadow .2s}
+.sp:focus-within{border-color:var(--ink);box-shadow:none}
+.ib{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;display:grid;place-items:center;color:var(--ink)}
+.ib svg{width:22px;height:22px;fill:currentColor}
+.ib.sm{color:var(--mut)}
+.ib.sm svg{width:19px;height:19px}
+#svBtn[aria-pressed=true]{color:var(--red)}
+.sp input{flex:1;height:100%;border:0;outline:0;background:transparent;font-size:16px;padding:0 2px;color:var(--ink)}
+.sp input::placeholder{color:var(--mut)}
+.sp input::-webkit-search-cancel-button{display:none}
+.tabs{display:flex;align-items:stretch;gap:24px;overflow-x:auto;margin-top:6px;padding:0 20px;border-bottom:1px solid var(--line);scrollbar-width:none;overscroll-behavior-x:contain}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;position:relative;display:inline-flex;align-items:center;gap:6px;height:48px;padding:0;border:0;background:none;font-size:15px;font-weight:600;letter-spacing:-.005em;color:var(--mut);white-space:nowrap;transition:color .15s}
+.tab svg{width:18px;height:18px;fill:currentColor}
+.tab[aria-pressed=true]{color:var(--ink)}
+.tab[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:var(--ink)}
+.tsep{flex:none;width:1px;height:18px;align-self:center;background:var(--soft2)}
+
+/* page head and filters */
+.head{padding:34px 20px 0}
+.head h1{margin:0;font:400 56px/.95 var(--serif);letter-spacing:-.015em}
+.head p{margin:12px 0 0;font-size:15px;color:var(--mut)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:22px 20px 4px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 17px;border:1px solid var(--soft2);border-radius:22px;background:#fff;font-size:15px;font-weight:500;color:var(--ink);white-space:nowrap;transition:background .15s,color .15s,border-color .15s,transform .12s}
+.chip svg{width:18px;height:18px;fill:currentColor;flex:none}
+.chip .cv{width:18px;height:18px;margin-right:-5px;opacity:.7}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip[aria-pressed=true] .dot.o{background:#5fd39a}
+.selchip{position:relative;flex:none}
+.selchip select{appearance:none;-webkit-appearance:none;height:44px;padding:0 42px 0 17px;border:1px solid var(--soft2);border-radius:22px;background:#fff;font-size:16px;font-weight:500;color:var(--ink)}
+.selchip svg{position:absolute;right:13px;top:13px;width:18px;height:18px;fill:currentColor;opacity:.7;pointer-events:none}
+.selchip.on select{background:var(--ink);border-color:var(--ink);color:#fff}
+.selchip.on svg{fill:#fff}
+
+/* home: destination tiles with a headline */
+.eyebrow{margin:0 0 12px;font-size:12.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+.crumb{display:inline-flex;align-items:center;gap:2px;height:36px;margin:-8px 0 12px -8px;padding:0 14px 0 4px;border-radius:18px;font-size:14.5px;font-weight:600;color:var(--ink2);text-decoration:none;transition:background .15s}
+.crumb svg{width:22px;height:22px;fill:currentColor}
+.crumb:active{background:var(--soft)}
+.dests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:26px 20px 0}
+.dest,.mt{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;isolation:isolate;background:#cdc4b8;color:#fff;text-decoration:none;-webkit-touch-callout:none}
+.dest img,.mt img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.dest::after,.mt::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.16) 60%,rgba(0,0,0,.62) 100%)}
+.cap{position:absolute;left:0;right:0;bottom:0;display:block;padding:0 14px 13px}
+.cap b{display:block;font-family:var(--serif);font-weight:400;letter-spacing:-.01em;text-wrap:balance;text-shadow:0 1px 16px rgba(0,0,0,.28)}
+.cap small{display:block;margin-top:5px;font-size:13px;font-weight:500;line-height:1.2;color:rgba(255,255,255,.88)}
+.dest{border-radius:22px;box-shadow:0 12px 28px -18px rgba(0,0,0,.5);transition:transform .15s var(--ease)}
+.dest .cap b{font-size:38px;line-height:.95}
+.dest:active{transform:scale(.98)}
+@media (min-width:600px){.dests{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.dest .cap b{font-size:42px}}
+.lists{margin:38px 20px 0}
+.lists h2{margin:0 0 4px;font:400 28px/1.1 var(--serif);letter-spacing:-.01em}
+.lrow{display:flex;align-items:center;gap:14px;height:64px;border-bottom:1px solid var(--line);color:var(--ink);font-size:16px;font-weight:600;letter-spacing:-.01em;text-decoration:none}
+.lrow .c{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--soft)}
+.lrow .c svg{width:20px;height:20px;fill:var(--ink)}
+.lrow .c.sv svg{fill:var(--red)}
+.lrow .n{margin-left:auto;font-size:15px;font-weight:500;color:var(--mut)}
+.lrow>svg{flex:none;width:20px;height:20px;margin-right:-4px;fill:var(--faint)}
+#fHome{margin-top:8px;border-top:0}
+.endpad{height:calc(64px + env(safe-area-inset-bottom,0px))}
+.head h1.lg{font-size:46px;line-height:1}
+
+/* a destination's page: round category tiles */
+.cgrp{margin:30px 20px 0}
+.cgrp h2{margin:0 0 16px;font:400 28px/1.1 var(--serif);letter-spacing:-.01em}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 10px}
+.ct{display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--ink);text-decoration:none;-webkit-touch-callout:none}
+.cc{display:grid;place-items:center;width:100%;max-width:92px;aspect-ratio:1/1;border-radius:50%;background:var(--tile);box-shadow:inset 0 0 0 1px rgba(0,0,0,.035);transition:transform .15s var(--ease)}
+.cc>svg{width:86%;height:86%}
+.cc>svg.gl{width:40%;height:40%;fill:var(--red)}
+.ct:active .cc{transform:scale(.94)}
+.cl{display:block;margin-top:10px;font-size:13.5px;font-weight:600;line-height:1.22;letter-spacing:-.01em;text-wrap:balance}
+.cn{display:block;margin-top:3px;font-size:12.5px;font-weight:500;color:var(--mut)}
+#city .lists{margin-top:36px}
+@media (max-width:350px){.cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* sections and place cards */
+section{padding-top:18px}
+.sec{position:sticky;top:var(--barH,118px);z-index:10;display:flex;align-items:center;gap:10px;margin:0;padding:14px 20px 8px;background:#fff;font:400 31px/1.1 var(--serif);letter-spacing:-.01em}
+.sec .g{flex:none;width:18px;height:18px;fill:var(--red)}
+.sec .g.m{fill:var(--mut)}
+.sec .n{padding-top:6px;font:500 14px/1 var(--sans);letter-spacing:0;color:var(--mut)}
+.card{display:block;margin:0 20px;padding:20px 0 24px}
+.card+.card{border-top:1px solid var(--line)}
+.info{grid-area:info;display:block;color:inherit;text-decoration:none;border-radius:6px}
+.info h3{margin:0;font-size:17.5px;line-height:1.28;font-weight:600;letter-spacing:-.014em;text-wrap:pretty}
+.meta,.st,.addr{margin:5px 0 0;font-size:14px;line-height:1.42;color:var(--mut)}
+.meta .g{display:inline-block;width:15px;height:15px;margin-right:6px;vertical-align:-2.5px;fill:var(--red)}
+.meta .dn{color:var(--ink2);font-weight:500}
+.st{margin-top:4px}
+.st b{font-weight:600}
+.addr{margin-top:3px}
+.dot{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;vertical-align:1px}
+.dot.o{background:var(--green)}.dot.s{background:var(--amber)}.dot.c{background:#c6c6c6}.dot.u{background:#dedede}
+b.o{color:var(--green)}b.s{color:var(--amber)}b.c{color:var(--ink2)}b.u{color:var(--mut);font-weight:500}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.tag{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:13px;background:var(--soft);font-size:13px;font-weight:500;color:var(--ink2)}
+.tag svg{width:14px;height:14px;fill:currentColor}
+.tag.new{background:#fbedef;color:var(--red)}
+.tag.ok{background:#e8f3ec;color:var(--green)}
+.pic{grid-area:pic;position:relative;display:grid;place-items:center;width:92px;height:92px;border-radius:20px;background:var(--tile);overflow:hidden;text-decoration:none}
+.pic>svg{width:80px;height:80px}
+.cam{position:absolute;right:7px;bottom:7px;width:24px;height:24px;border-radius:50%;background:rgba(17,17,17,.48);display:grid;place-items:center}
+.cam svg{width:13px;height:13px;fill:#fff}
+.acts{grid-area:acts;display:flex;gap:8px}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 14px;border:0;border-radius:23px;background:var(--soft);color:var(--ink);font-size:15px;font-weight:600;letter-spacing:-.005em;text-decoration:none;white-space:nowrap;transition:transform .12s,background .15s}
+.btn svg{width:18px;height:18px;fill:currentColor;flex:none}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.hrt{flex:none;width:46px;padding:0}
+.btn.hrt svg{width:21px;height:21px}
+.btn.hrt[aria-pressed=true]{color:var(--red)}
+.btn:active,.chip:active,.tab:active,.day:active,.big:active{transform:scale(.97)}
+.empty{padding:52px 28px 68px;text-align:center}
+.ei{display:grid;place-items:center;width:136px;height:136px;margin:0 auto 22px;border-radius:50%;background:var(--tile)}
+.ei svg{width:104px;height:104px}
+.empty h2{margin:0;font:400 32px/1.08 var(--serif);letter-spacing:-.01em}
+.empty p{max-width:30ch;margin:10px auto 0;font-size:15px;color:var(--mut)}
+.empty button{height:46px;margin-top:22px;padding:0 22px;border:0;border-radius:23px;background:var(--ink);color:#fff;font-size:15px;font-weight:600}
+footer{margin:30px 20px 0;padding:26px 0 60px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--mut)}
+footer p{margin:0 0 10px}
+footer b{font-weight:600;color:var(--ink2)}
+
+/* overlays */
+.scrim{position:fixed;inset:0;background:rgba(17,17,17,.34);visibility:hidden;opacity:0;transition:opacity .28s,visibility 0s linear .28s}
+.scrim.on{visibility:visible;opacity:1;transition:opacity .28s}
+#dscrim{z-index:44}#scrim{z-index:49}#tscrim{z-index:54}
+#drawer{position:fixed;top:0;bottom:0;left:0;z-index:45;width:min(340px,86vw);padding-bottom:28px;background:#fff;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 0 44px rgba(0,0,0,.16);transform:translateX(calc(-100% - 64px));visibility:hidden;transition:transform .32s var(--ease),visibility 0s linear .32s}
+#drawer.open{transform:none;visibility:visible;transition:transform .32s var(--ease)}
+#drawer:focus,#tsheet:focus,#sheet:focus{outline:none}
+.dh{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:24px 10px 20px 22px}
+.dt{display:block;font:400 34px/1 var(--serif);letter-spacing:-.01em}
+.dh small{display:block;margin-top:10px;font-size:14px;color:var(--mut)}
+.dlabel{margin:0;padding:8px 22px 6px;font-size:13px;font-weight:500;color:var(--mut)}
+.dlab{display:flex;align-items:center;justify-content:space-between;padding-right:12px}
+.dall{display:inline-flex;align-items:center;height:36px;padding:0 10px;border-radius:18px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px 22px 6px}
+.mt{border-radius:16px}
+.mt .cap{padding:0 10px 9px}
+.mt .cap b{font-size:25px;line-height:1}
+.mt .cap small{margin-top:3px;font-size:11.5px}
+.mt[aria-current=page]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.dline{height:1px;margin:18px 22px 12px;background:var(--line)}
+.ditem{display:flex;align-items:center;gap:14px;width:calc(100% - 24px);height:48px;margin:0 12px;padding:0 14px 0 10px;border-radius:14px;font-size:15.5px;font-weight:500;color:var(--ink2);text-decoration:none}
+.ditem .n{margin-left:auto;font-size:14px;font-weight:500;color:var(--mut)}
+.ditem[aria-current=page]{background:var(--soft);color:var(--ink);font-weight:600}
+.ditem svg{flex:none;width:22px;height:22px;fill:var(--mut)}
+.ditem[aria-current=page] svg{fill:var(--ink)}
+.dfoot{margin:18px 22px 0;font-size:13px;color:var(--mut)}
+#tsheet{position:fixed;left:0;right:0;bottom:0;z-index:55;max-height:92vh;overflow-y:auto;padding:10px 20px 26px;border-radius:26px 26px 0 0;background:#fff;box-shadow:0 -12px 40px rgba(0,0,0,.16);transform:translateY(105%);visibility:hidden;transition:transform .32s var(--ease),visibility 0s linear .32s}
+#tsheet.open{transform:none;visibility:visible;transition:transform .32s var(--ease)}
+.grab{width:38px;height:5px;margin:0 auto 20px;border-radius:3px;background:var(--soft2)}
+#tsheet h2{margin:0;font:400 34px/1.02 var(--serif);letter-spacing:-.01em}
+.tsub{margin:8px 0 0;font-size:14.5px;color:var(--mut)}
+.tl{display:block;margin:24px 0 10px;font-size:13px;font-weight:600;color:var(--ink2)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{position:relative;height:52px;padding:0;border:0;border-radius:14px;background:var(--soft);font-size:14px;font-weight:600;color:var(--ink2);transition:background .15s,color .15s,transform .12s}
+.day[aria-pressed=true]{background:var(--ink);color:#fff}
+.day i{position:absolute;left:50%;bottom:7px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor;opacity:.6}
+.tsel{position:relative}
+.tsel select{appearance:none;-webkit-appearance:none;width:100%;height:54px;padding:0 44px 0 16px;border:0;border-radius:14px;background:var(--soft);font-size:16px;font-weight:600;color:var(--ink)}
+.tsel svg{position:absolute;right:14px;top:16px;width:22px;height:22px;fill:var(--ink2);pointer-events:none}
+.big{display:flex;align-items:center;justify-content:center;width:100%;height:54px;margin-top:26px;border:0;border-radius:27px;background:var(--ink);color:#fff;font-size:16px;font-weight:600;transition:transform .12s}
+.link{display:block;width:100%;height:48px;margin-top:4px;border:0;background:none;font-size:15px;font-weight:600;color:var(--ink2)}
+@media (min-width:760px){#tsheet{left:50%;right:auto;bottom:24px;width:440px;margin-left:-220px;border-radius:26px}}
+
+/* Google-style card: live Google rating, price, type and photos */
+.card .info h3{font-size:19.5px;line-height:1.25}
+.gr{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-height:20px;margin:6px 0 0;font-size:14.5px;line-height:1.3;color:var(--ink2)}
+.gr:empty{display:none}
+.gr b{font-weight:600;color:var(--ink)}
+.gr .rv{text-decoration:underline;text-decoration-color:#cfcfcf;text-underline-offset:3px}
+.gr .skl{display:inline-block;width:150px;height:12px;border-radius:6px;background:#eeebe7;animation:pulse 1.4s ease-in-out infinite}
+.stars{position:relative;display:inline-block;font-size:14px;line-height:1;letter-spacing:1px;color:#e4e0db}
+.stars::before{content:"\2605\2605\2605\2605\2605"}
+.stars i{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;font-style:normal;color:#f4a700}
+.stars i::before{content:"\2605\2605\2605\2605\2605"}
+.cl{margin:4px 0 0;font-size:14.5px;line-height:1.38;color:var(--mut)}
+.cl b{font-weight:600}
+.ph{position:relative;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;height:214px;margin:14px 0 0;border-radius:18px;overflow:hidden;background:var(--tile);isolation:isolate}
+.ph .p{position:relative;display:block;min-width:0;background:#f1eeea center/cover no-repeat;text-decoration:none}
+.ph .b{grid-row:1 / span 2}
+.ph.n1{grid-template-columns:1fr}
+.ph.n2 .p:not(.b){grid-row:1 / span 2}
+.ph.ill{grid-template-columns:1fr;grid-template-rows:1fr}
+.ph.ill .b{display:grid;place-items:center;background:var(--tile)}
+.ph.ill .b>svg{width:150px;height:150px}
+.ph.ld .p{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+.ph .bd{position:absolute;left:10px;top:10px;z-index:2;display:flex;align-items:center;gap:6px;padding:5px 11px 5px 7px;border-radius:999px;background:rgba(255,255,255,.95);font-size:13px;font-weight:600;color:var(--ink);box-shadow:0 1px 5px rgba(0,0,0,.18);pointer-events:none}
+.ph .bd svg{width:17px;height:17px;fill:var(--red)}
+.ph .sv{position:absolute;right:10px;top:10px;z-index:2;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 1px 5px rgba(0,0,0,.18);color:var(--ink);transition:transform .12s}
+.ph .sv svg{width:21px;height:21px;fill:currentColor}
+.ph .sv[aria-pressed=true]{color:var(--red)}
+.ph .sv:active{transform:scale(.92)}
+.ph .by{position:absolute;left:10px;bottom:8px;z-index:2;max-width:calc(66% - 24px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;font-weight:500;line-height:1.3;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);text-decoration:none}
+.ph .more{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(0,0,0,.42);color:#fff;font-size:14px;font-weight:600}
+.ph .more svg{width:18px;height:18px;fill:#fff}
+.card .addr{margin-top:12px;font-size:14.5px;color:var(--ink2)}
+.card .acts{margin-top:14px}
+.hero.pf{background:#ece9e4 center/cover no-repeat}
+.hero .hby{position:absolute;left:14px;bottom:24px;max-width:50%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11.5px;font-weight:500;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);text-decoration:none}
+
+/* place page */
+#sheet{position:fixed;inset:0;z-index:50;background:#fff;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#sheet.in{animation:up .34s var(--ease)}
+@keyframes up{from{transform:translateY(36px);opacity:0}}
+@media (max-width:759px){#scrim{display:none}}
+@media (min-width:760px){#sheet{left:auto;width:480px;box-shadow:-10px 0 40px rgba(0,0,0,.14)}}
+.hero{position:relative;display:grid;place-items:center;height:300px;background:var(--tile)}
+.hero>svg{width:180px;height:180px}
+.round{position:absolute;top:14px;left:14px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.12);display:grid;place-items:center}
+.round svg{width:22px;height:22px;fill:var(--ink)}
+.photos{position:absolute;right:14px;bottom:14px;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.12);font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}
+.photos svg{width:17px;height:17px;fill:currentColor}
+.dbody{padding:28px 20px 64px}
+.dbody h2{margin:0;font:400 42px/1 var(--serif);letter-spacing:-.015em;text-wrap:balance}
+.dd{display:flex;align-items:center;gap:8px;margin:16px 0 0;font-size:15px;font-weight:600;color:var(--ink)}
+.dd .g{flex:none;width:17px;height:17px;fill:var(--red)}
+.dbody .meta{margin-top:6px;font-size:15px}
+.dgr{margin-top:12px;font-size:15px}
+.dbody .st{margin-top:4px;font-size:15px}
+.dbody .tags{margin-top:14px}
+.rbtns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:28px 0 4px}
+.rb{display:grid;justify-items:center;align-content:start;gap:8px;padding:0;border:0;background:none;font-size:13px;font-weight:500;line-height:1.2;color:var(--ink2);text-align:center;text-decoration:none;white-space:nowrap}
+.rb .c{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--soft);transition:transform .12s}
+.rb:active .c{transform:scale(.94)}
+.rb svg{width:22px;height:22px;fill:var(--ink)}
+.rb.pri .c{background:var(--ink)}
+.rb.pri svg{fill:#fff}
+.rb.off{color:var(--faint)}
+.rb.off svg{fill:var(--faint)}
+.rb[aria-pressed=true] svg{fill:var(--red)}
+.rows{margin-top:24px}
+.row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:16px;align-items:start;padding:16px 0;border-top:1px solid var(--line);font-size:15.5px;line-height:1.45}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row>svg{width:21px;height:21px;margin-top:1px;fill:var(--ink2)}
+.row p{margin:0}
+.row a{font-weight:600;color:var(--ink);text-decoration:none}
+a.row{color:inherit;text-decoration:none}
+a.row>svg:last-child{width:18px;height:18px;margin-top:2px;fill:var(--mut)}
+.cp{height:34px;margin-top:-6px;padding:0 15px;border:0;border-radius:17px;background:var(--soft);font-size:14px;font-weight:600;color:var(--ink)}
+.sel{-webkit-user-select:text;user-select:text}
+.hrs{width:100%;margin-top:8px;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.hrs td{padding:4px 0;vertical-align:top;color:var(--ink2)}
+.hrs td:first-child{width:4.4em;color:var(--mut)}
+.hrs tr.today td{font-weight:600;color:var(--ink)}
+.blk{margin-top:36px}
+.blk h3{margin:0 0 12px;font:400 28px/1.1 var(--serif);letter-spacing:-.01em}
+.blk h3 small{margin-left:4px;font:400 14px/1 var(--sans);letter-spacing:0;color:var(--mut)}
+textarea{display:block;width:100%;min-height:108px;padding:14px 16px;border:0;border-radius:18px;background:var(--soft);font-size:16px;line-height:1.5;color:var(--ink);resize:vertical}
+textarea:focus{outline:none;background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink)}
+textarea::placeholder{color:var(--mut)}
+.hint{min-height:1.3em;margin:6px 2px 0;font-size:13px;color:var(--mut)}
+.wide{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:52px;margin-top:16px;border:1px solid var(--soft2);border-radius:26px;background:#fff;font-size:15.5px;font-weight:600;color:var(--ink)}
+.wide svg{width:20px;height:20px;fill:currentColor}
+.wide[aria-pressed=true]{border-color:#e8f3ec;background:#e8f3ec;color:var(--green)}
+.near{list-style:none;margin:0;padding:0}
+.near a{display:grid;grid-template-columns:minmax(0,1fr) auto 60px;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line);text-decoration:none}
+.near li:last-child a{border-bottom:1px solid var(--line)}
+.near .pic{grid-area:auto;width:60px;height:60px;border-radius:15px}
+.near .pic>svg{width:52px;height:52px}
+.near .nm{display:block;font-size:15.5px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
+.near small{display:block;margin-top:2px;font-size:13.5px;line-height:1.35;color:var(--mut)}
+.near small .g{display:inline-block;width:13px;height:13px;margin-right:5px;vertical-align:-2px;fill:var(--red)}
+.near em{font-size:14px;font-style:normal;font-weight:500;color:var(--mut);white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:28px;z-index:60;width:max-content;max-width:calc(100% - 40px);padding:13px 20px;border-radius:24px;background:var(--ink);color:#fff;font-size:14.5px;font-weight:500;opacity:0;pointer-events:none;transform:translate(-50%,8px);transition:opacity .2s,transform .2s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+<symbol id="i-bowl" viewBox="0 0 96 96">
+<ellipse cx="48" cy="85" rx="28" ry="4.5" fill="#000" opacity=".14"/>
+<path d="M13 47c0 19 15 33 35 33s35-14 35-33z" fill="#fff"/>
+<path d="M62 77c12-6 21-17 21-30H68c0 13-2 23-6 30z" fill="#d5dbe0"/>
+<path d="M18 58c10 6 50 6 60 0" fill="none" stroke="#1c7ed6" stroke-width="3"/>
+<path d="M38 79.5h20v4.5H38z" fill="#c5ccd3"/>
+<ellipse cx="48" cy="47" rx="35" ry="9.5" fill="#f1f3f5"/>
+<ellipse cx="48" cy="47.5" rx="30.5" ry="7.2" fill="#e8590c"/>
+<path d="M26 47c4-3 7 3 11 0s7 3 11 0 7 3 11 0 7 3 11 0" fill="none" stroke="#ffd43b" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M53 45.5a5 5 0 0 1 9-1.5" fill="none" stroke="#ffa8a8" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="36" cy="44.5" r="2.2" fill="#51cf66"/><circle cx="44" cy="50" r="1.8" fill="#51cf66"/>
+<path d="M60 9 45 45M71 12 53 46" stroke="#a0612f" stroke-width="4" stroke-linecap="round"/>
+<path d="M33 35c-4-5 4-8 0-14M44 33c-4-5 4-8 0-14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+</symbol>
+<symbol id="i-wok" viewBox="0 0 96 96">
+<path d="M30 92c-7-5-5-13 0-17 0 5 3 7 5 7 0-6 3-10 8-12-1 6 3 9 4 13 2-2 3-5 2-8 6 4 7 11 3 17z" fill="#fd7e14"/>
+<path d="M52 92c-5-4-3-9 1-12 0 3 2 5 4 5 1-4 3-6 6-8-1 5 2 7 3 10 1-1 2-3 1-5 4 3 5 7 2 10z" fill="#fd7e14"/>
+<path d="M38 92c-3-3-2-7 1-9 0 2 2 3 3 4 1-3 3-5 5-6-1 4 1 6 1 8 1-1 1-2 1-3 3 2 2 5 1 6z" fill="#ffd43b"/>
+<path d="M11 50h74c-3 17-18 27-37 27S14 67 11 50z" fill="#3b4148"/>
+<path d="M61 75c13-4 22-13 24-25H71c-1 11-4 19-10 25z" fill="#24292e"/>
+<path d="M16 55c3 8 9 14 18 17" fill="none" stroke="#8a939c" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M84 52l11-3" stroke="#495057" stroke-width="5" stroke-linecap="round"/>
+<path d="M19 50c4-10 16-15 29-15s25 5 29 15z" fill="#b5651d"/>
+<path d="M27 46c5-3 9 1 14-1s9 1 14-1 9 1 14-1" fill="none" stroke="#e8a15c" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M33 41l6-2.5M55 39.5l5 2M64 45l5-1.5M27 48l4-1" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M40 45l8-1.5M57 47l6 .5" stroke="#40c057" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M43 40.5a5.5 5.5 0 0 1 10 .5" fill="none" stroke="#ff8787" stroke-width="3.8" stroke-linecap="round"/>
+<path d="M61 38 73 14" stroke="#adb5bd" stroke-width="3" stroke-linecap="round"/>
+<path d="M72 16l5-10" stroke="#9c5a2b" stroke-width="5" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-rice" viewBox="0 0 96 96">
+<ellipse cx="48" cy="83" rx="34" ry="5" fill="#000" opacity=".14"/>
+<path d="M5 63C14 41 54 31 91 45 84 68 45 81 5 63z" fill="#2f9e44"/>
+<path d="M50 77c19-4 34-15 41-32-11 15-26 25-41 32z" fill="#237a35"/>
+<path d="M8 62C32 56 62 50 89 46" fill="none" stroke="#8ce99a" stroke-width="2"/>
+<ellipse cx="48" cy="58" rx="21" ry="5.5" fill="#e9ecef"/>
+<path d="M27 58c0-14 9-23 21-23s21 9 21 23z" fill="#fff"/>
+<path d="M53 35.6c9 2.4 16 11 16 22.4H57c0-10-1.6-17.6-4-22.4z" fill="#dde2e6"/>
+<path d="M64 60c2-6 11-7 14-2 2 5-3 8-8 8s-7-2-6-6z" fill="#e03131"/>
+<path d="M66.5 58.5c2-2 5-2 7-1" fill="none" stroke="#ff8787" stroke-width="1.6" stroke-linecap="round"/>
+<ellipse cx="21" cy="62" rx="9.5" ry="6.5" fill="#fff"/><circle cx="21" cy="62" r="3.8" fill="#fab005"/>
+<circle cx="55" cy="69" r="5.2" fill="#69db7c"/><circle cx="55" cy="69" r="3.2" fill="#ebfbee"/>
+<circle cx="66" cy="69" r="5.2" fill="#69db7c"/><circle cx="66" cy="69" r="3.2" fill="#ebfbee"/>
+<circle cx="33" cy="69" r="2.5" fill="#c97a2b"/><circle cx="38.5" cy="71" r="2.5" fill="#c97a2b"/><circle cx="31" cy="74" r="2.5" fill="#c97a2b"/><circle cx="37" cy="76" r="2.5" fill="#c97a2b"/>
+</symbol>
+<symbol id="i-tiffin" viewBox="0 0 96 96">
+<ellipse cx="48" cy="87" rx="27" ry="4" fill="#000" opacity=".14"/>
+<path d="M22 28C22 10 74 10 74 28" fill="none" stroke="#868e96" stroke-width="3.2"/>
+<path d="M22 27v56M74 27v56" stroke="#868e96" stroke-width="3.2"/>
+<path d="M27 35c0-9 9-13 21-13s21 4 21 13z" fill="#f06595"/>
+<path d="M52 22.4c10 1 17 5 17 12.6H58c0-6-2-10-6-12.6z" fill="#000" opacity=".12"/>
+<circle cx="48" cy="20" r="3.6" fill="#868e96"/>
+<rect x="25" y="35" width="46" height="15" rx="3" fill="#faa2c1"/>
+<rect x="25" y="51" width="46" height="15" rx="3" fill="#8ce0c4"/>
+<rect x="25" y="67" width="46" height="15" rx="3" fill="#faa2c1"/>
+<path d="M59 35h9a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-9zM59 51h9a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-9zM59 67h9a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-9z" fill="#000" opacity=".1"/>
+<path d="M28.5 38.5v8M28.5 54.5v8M28.5 70.5v8" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+<circle cx="41" cy="58.5" r="3.4" fill="#f06595"/><circle cx="41" cy="58.5" r="1.3" fill="#ffe066"/>
+<circle cx="53" cy="58.5" r="3.4" fill="#f06595"/><circle cx="53" cy="58.5" r="1.3" fill="#ffe066"/>
+<path d="M45 61l2-3.5M49 61l-2-3.5" stroke="#2b8a3e" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M36 42.5h24M36 74.5h24" stroke="#f06595" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+<rect x="19" y="40" width="7" height="5" rx="1.5" fill="#868e96"/><rect x="70" y="40" width="7" height="5" rx="1.5" fill="#868e96"/>
+<rect x="19" y="72" width="7" height="5" rx="1.5" fill="#868e96"/><rect x="70" y="72" width="7" height="5" rx="1.5" fill="#868e96"/>
+</symbol>
+<symbol id="i-fine" viewBox="0 0 96 96">
+<ellipse cx="48" cy="84" rx="34" ry="4.5" fill="#000" opacity=".14"/>
+<ellipse cx="48" cy="72" rx="39" ry="9.5" fill="#fff"/>
+<ellipse cx="48" cy="71" rx="30" ry="6.5" fill="#e9ecef"/>
+<path d="M17 70c0-21 14-36 31-36s31 15 31 36z" fill="#ced4da"/>
+<path d="M55 34.8c14 3.4 24 17 24 35.2H65c0-17-4-29-10-35.2z" fill="#a9b1b9"/>
+<path d="M25 61c1.5-10 7-18 15-22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<path d="M15 70h66" stroke="#868e96" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="48" cy="34" rx="7" ry="3.5" fill="#868e96"/>
+<circle cx="48" cy="29.5" r="4.5" fill="#adb5bd"/>
+<path d="M77 13v12M71 19h12" stroke="#f59f00" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M18 24v7M14.5 27.5h7" stroke="#f59f00" stroke-width="2.2" stroke-linecap="round"/>
+</symbol>
+<symbol id="i-kuih" viewBox="0 0 96 96">
+<ellipse cx="48" cy="84" rx="34" ry="4.5" fill="#000" opacity=".14"/>
+<ellipse cx="48" cy="72" rx="40" ry="10" fill="#fff"/>
+<ellipse cx="48" cy="71" rx="31" ry="7" fill="#f1f3f5"/>
+<path d="M14 50l7-6h24l-7 6z" fill="#f783ac"/>
+<rect x="14" y="50" width="24" height="4" fill="#e64980"/><rect x="14" y="54" width="24" height="4" fill="#fff0f6"/><rect x="14" y="58" width="24" height="4" fill="#e64980"/><rect x="14" y="62" width="24" height="4" fill="#fff0f6"/><rect x="14" y="66" width="24" height="4" fill="#e64980"/>
+<path d="M38 50l7-6v20l-7 6z" fill="#a61e4d"/>
+<circle cx="58" cy="66" r="8" fill="#40c057"/><path d="M61 58.6a8 8 0 0 1 0 14.8 10 10 0 0 0 0-14.8z" fill="#2b8a3e"/>
+<circle cx="75" cy="66" r="8" fill="#40c057"/><path d="M78 58.6a8 8 0 0 1 0 14.8 10 10 0 0 0 0-14.8z" fill="#2b8a3e"/>
+<circle cx="66.5" cy="53" r="8" fill="#51cf66"/><path d="M69.5 45.6a8 8 0 0 1 0 14.8 10 10 0 0 0 0-14.8z" fill="#2f9e44"/>
+<circle cx="55" cy="63" r="1.2" fill="#fff"/><circle cx="59" cy="61.5" r="1.2" fill="#fff"/><circle cx="72" cy="63" r="1.2" fill="#fff"/><circle cx="76" cy="61.5" r="1.2" fill="#fff"/><circle cx="64" cy="50" r="1.2" fill="#fff"/><circle cx="67.5" cy="48.5" r="1.2" fill="#fff"/>
+</symbol>
+<symbol id="i-cup" viewBox="0 0 96 96">
+<ellipse cx="48" cy="86" rx="30" ry="4" fill="#000" opacity=".14"/>
+<ellipse cx="46" cy="78" rx="33" ry="7.5" fill="#fff"/>
+<ellipse cx="46" cy="77" rx="21" ry="4.5" fill="#e9ecef"/>
+<path d="M66 50c11-1 14 15 1 17" fill="none" stroke="#f1f3f5" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M23 45h46c0 19-9 31-23 31S23 64 23 45z" fill="#fff"/>
+<path d="M55 74c9-5 14-15 14-29H57c0 12-.6 22-2 29z" fill="#dee2e6"/>
+<path d="M25 56c6 3 36 3 42 0" fill="none" stroke="#2f9e44" stroke-width="3"/>
+<ellipse cx="46" cy="45" rx="23" ry="6" fill="#f8f9fa"/>
+<ellipse cx="46" cy="45.5" rx="19.5" ry="4.5" fill="#6f3b16"/>
+<path d="M36 45c4-2.4 9-2.4 13-.6" fill="none" stroke="#c08552" stroke-width="2" stroke-linecap="round"/>
+<path d="M40 35c-4-5 4-8 0-14M52 35c-4-5 4-8 0-14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+</symbol>
+<symbol id="i-grill" viewBox="0 0 96 96">
+<ellipse cx="48" cy="87" rx="32" ry="4" fill="#000" opacity=".14"/>
+<path d="M12 59h72l-7 24H19z" fill="#3b4148"/>
+<path d="M66 59h18l-7 24H60z" fill="#24292e"/>
+<ellipse cx="48" cy="59" rx="36" ry="5" fill="#fa5252"/>
+<ellipse cx="48" cy="59" rx="30" ry="3" fill="#ffa94d"/>
+<path d="M14 53.5h68" stroke="#868e96" stroke-width="2.5" stroke-linecap="round"/>
+<g transform="rotate(-12 48 46)">
+<path d="M8 46h80" stroke="#c98a55" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="21" y="40" width="12" height="12" rx="3.5" fill="#9c4a1a"/><rect x="35" y="40" width="12" height="12" rx="3.5" fill="#b0561f"/><rect x="49" y="40" width="12" height="12" rx="3.5" fill="#9c4a1a"/><rect x="63" y="40" width="12" height="12" rx="3.5" fill="#b0561f"/>
+<path d="M24 42.5h6M38 42.5h6M52 42.5h6M66 42.5h6" stroke="#eba361" stroke-width="2" stroke-linecap="round"/>
+</g>
+<g transform="rotate(9 48 33)">
+<path d="M10 33h78" stroke="#c98a55" stroke-width="2.4" stroke-linecap="round"/>
+<rect x="25" y="27" width="12" height="12" rx="3.5" fill="#b0561f"/><rect x="39" y="27" width="12" height="12" rx="3.5" fill="#9c4a1a"/><rect x="53" y="27" width="12" height="12" rx="3.5" fill="#b0561f"/><rect x="67" y="27" width="12" height="12" rx="3.5" fill="#9c4a1a"/>
+<path d="M28 29.5h6M42 29.5h6M56 29.5h6M70 29.5h6" stroke="#eba361" stroke-width="2" stroke-linecap="round"/>
+</g>
+<path d="M26 22c-4-5 4-8 0-14M70 20c-4-5 4-8 0-14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+</symbol>
+<symbol id="i-dimsum" viewBox="0 0 96 96">
+<ellipse cx="48" cy="86" rx="34" ry="4.5" fill="#000" opacity=".14"/>
+<path d="M12 52v18c0 7 16 12 36 12s36-5 36-12V52z" fill="#d9a35b"/>
+<path d="M66 81c11-2 18-6 18-11V52H71v18c0 5-2 8.6-5 11z" fill="#b5803c"/>
+<path d="M12 65c0 7 16 12 36 12s36-5 36-12" fill="none" stroke="#b5803c" stroke-width="2.2"/>
+<ellipse cx="48" cy="52" rx="36" ry="11" fill="#ebbd78"/>
+<ellipse cx="48" cy="52" rx="31" ry="8.2" fill="#f7e3bd"/>
+<path d="M23 56c0-9 6-13 12-13s12 4 12 13z" fill="#fff"/>
+<path d="M27 47l3 4M32 45l2 5M37 45l1 5M42 47l-1 5" stroke="#dee2e6" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M49 56c0-9 6-13 12-13s12 4 12 13z" fill="#fff"/>
+<path d="M53 47l3 4M58 45l2 5M63 45l1 5M68 47l-1 5" stroke="#dee2e6" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M37 61v-6c0-2 5-4 11-4s11 2 11 4v6c0 2-5 4-11 4s-11-2-11-4z" fill="#fcc419"/>
+<ellipse cx="48" cy="55" rx="11" ry="3.6" fill="#ffe066"/>
+<circle cx="48" cy="54.5" r="2.6" fill="#f76707"/>
+<path d="M13.5 56c4 5 17 8.5 34.5 8.5s30.5-3.5 34.5-8.5" fill="none" stroke="#ebbd78" stroke-width="5"/>
+<path d="M35 36c-4-5 4-8 0-14M61 36c-4-5 4-8 0-14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+</symbol>
+<symbol id="i-laksa" viewBox="0 0 96 96">
+<ellipse cx="48" cy="85" rx="28" ry="4.5" fill="#000" opacity=".14"/>
+<path d="M13 47c0 19 15 33 35 33s35-14 35-33z" fill="#fff"/>
+<path d="M62 77c12-6 21-17 21-30H68c0 13-2 23-6 30z" fill="#d5dbe0"/>
+<path d="M18 58c10 6 50 6 60 0" fill="none" stroke="#1c7ed6" stroke-width="3"/>
+<path d="M38 79.5h20v4.5H38z" fill="#c5ccd3"/>
+<ellipse cx="48" cy="47" rx="35" ry="9.5" fill="#f1f3f5"/>
+<ellipse cx="48" cy="47.5" rx="30.5" ry="7.2" fill="#9c3d1b"/>
+<ellipse cx="45" cy="47" rx="21" ry="4.6" fill="#b9542a"/>
+<path d="M24 49c3.5-2.6 6.5 2.6 10 0s6.5 2.6 10 0M52 50.5c3-2.2 6 2.2 9 0s6 2.2 9 0" fill="none" stroke="#fff4e6" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M31 44.5l8-2M56 43.5l8 1.5M43 51l6-1" stroke="#69db7c" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M45 43.5l6 .4M62 48.5l6-1.2" stroke="#ffd43b" stroke-width="3" stroke-linecap="round"/>
+<circle cx="37.5" cy="48" r="2.1" fill="none" stroke="#e03131" stroke-width="1.6"/>
+<circle cx="55" cy="47" r="2.1" fill="none" stroke="#e03131" stroke-width="1.6"/>
+<path d="M65 44c2.5-3 6.5-3 8 0-2.5 2-5.5 2-8 0z" fill="#2b8a3e"/>
+<path d="M27 46.5c2-2.6 5.5-2.6 7 0-2.2 1.8-4.8 1.8-7 0z" fill="#2b8a3e"/>
+<path d="M47.5 46.5c1.4-1.8 3.8-1.8 5 0" fill="none" stroke="#f06595" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M60 9 45 45M71 12 53 46" stroke="#a0612f" stroke-width="4" stroke-linecap="round"/>
+<path d="M33 35c-4-5 4-8 0-14M44 33c-4-5 4-8 0-14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+</symbol>
+<symbol id="i-hokkien" viewBox="0 0 96 96">
+<ellipse cx="48" cy="85" rx="28" ry="4.5" fill="#000" opacity=".14"/>
+<path d="M13 47c0 19 15 33 35 33s35-14 35-33z" fill="#fff"/>
+<path d="M62 77c12-6 21-17 21-30H68c0 13-2 23-6 30z" fill="#d5dbe0"/>
+<path d="M18 58c10 6 50 6 60 0" fill="none" stroke="#1c7ed6" stroke-width="3"/>
+<path d="M38 79.5h20v4.5H38z" fill="#c5ccd3"/>
+<ellipse cx="48" cy="47" rx="35" ry="9.5" fill="#f1f3f5"/>
+<ellipse cx="48" cy="47.5" rx="30.5" ry="7.2" fill="#c92a2a"/>
+<ellipse cx="46" cy="47" rx="21" ry="4.6" fill="#e0451f"/>
+<path d="M25 49c4-3 7 3 11 0s7 3 11 0" fill="none" stroke="#ffd43b" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M53 50.5c3-2.2 6 2.2 9 0s6 2.2 9 0" fill="none" stroke="#fff4e6" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M31 45a5.5 5.5 0 0 1 10-1M57 46.5a5.5 5.5 0 0 1 10-1.5" fill="none" stroke="#ff8787" stroke-width="4.2" stroke-linecap="round"/>
+<path d="M41 44l2.5-2.5M67 45l2.5-2.5" stroke="#ff6b6b" stroke-width="2.2" stroke-linecap="round"/>
+<ellipse cx="48.5" cy="49.5" rx="5.2" ry="3.4" fill="#fff"/>
+<ellipse cx="48.5" cy="49.5" rx="2.6" ry="1.8" fill="#fcc419"/>
+<path d="M37 51l6-2M60 44l6 .8" stroke="#40c057" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="36" cy="46.5" r="1.4" fill="#7a4a1e"/><circle cx="54" cy="45" r="1.4" fill="#7a4a1e"/><circle cx="63" cy="50" r="1.4" fill="#7a4a1e"/>
+<path d="M60 9 45 45M71 12 53 46" stroke="#a0612f" stroke-width="4" stroke-linecap="round"/>
+<path d="M33 35c-4-5 4-8 0-14M44 33c-4-5 4-8 0-14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+</symbol>
+<symbol id="i-curry" viewBox="0 0 96 96">
+<ellipse cx="48" cy="85" rx="28" ry="4.5" fill="#000" opacity=".14"/>
+<path d="M13 47c0 19 15 33 35 33s35-14 35-33z" fill="#fff"/>
+<path d="M62 77c12-6 21-17 21-30H68c0 13-2 23-6 30z" fill="#d5dbe0"/>
+<path d="M18 58c10 6 50 6 60 0" fill="none" stroke="#1c7ed6" stroke-width="3"/>
+<path d="M38 79.5h20v4.5H38z" fill="#c5ccd3"/>
+<ellipse cx="48" cy="47" rx="35" ry="9.5" fill="#f1f3f5"/>
+<ellipse cx="48" cy="47.5" rx="30.5" ry="7.2" fill="#e8890c"/>
+<path d="M24 48.5c6-4 12 2.5 18-.5s10-3 15 0 8 2 12 0" fill="none" stroke="#ffc078" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M50 51c3-2 6 2 9 0s6 2 9 0" fill="none" stroke="#ffe066" stroke-width="2.6" stroke-linecap="round"/>
+<rect x="29" y="42" width="10" height="7.5" rx="2.6" fill="#b86a22"/>
+<rect x="31" y="43.3" width="4" height="2.4" rx="1.2" fill="#e8a15c"/>
+<rect x="55.5" y="42.5" width="9.5" height="7" rx="2.6" fill="#b86a22"/>
+<rect x="57.5" y="43.8" width="3.8" height="2.2" rx="1.1" fill="#e8a15c"/>
+<ellipse cx="44.5" cy="48.5" rx="2.6" ry="1.9" fill="#5c3b28"/>
+<ellipse cx="50" cy="45" rx="2.4" ry="1.7" fill="#5c3b28"/>
+<ellipse cx="68" cy="47.5" rx="2.4" ry="1.7" fill="#5c3b28"/>
+<path d="M39 52.5c2-2.4 5.4-2.4 7 0-2.2 1.7-4.8 1.7-7 0z" fill="#2b8a3e"/>
+<path d="M45.5 42.5c1-2.6 4.6-2.8 6-.4-1.6 1.9-4.4 2.2-6 .4z" fill="#d6336c"/>
+<path d="M60 9 45 45M71 12 53 46" stroke="#a0612f" stroke-width="4" stroke-linecap="round"/>
+<path d="M33 35c-4-5 4-8 0-14M44 33c-4-5 4-8 0-14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+</symbol>
+<symbol id="t-laksa" viewBox="0 0 96 96">
+<circle cx="49.5" cy="50.5" r="44" fill="#000" opacity=".09"/>
+<circle cx="48" cy="48" r="44" fill="#fff"/>
+<circle cx="48" cy="48" r="40.5" fill="none" stroke="#1c7ed6" stroke-width="1.6"/>
+<circle cx="48" cy="48" r="37" fill="#eef0f2"/>
+<circle cx="48" cy="48" r="33" fill="#8f3a1c"/>
+<path d="M27 37c7-9 22-10 32-4" fill="none" stroke="#a94a24" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+<path d="M22 55c5-5 9 3 14-2s9 3 14-2M46 70c4-4 8 2 12-1.5s8 2 12-1.5M27 44c3-4 7 1 10-2" fill="none" stroke="#fff3e0" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M26 31l9-3M28 35.5l8.5-1M33 26.5l7 2.5M25 39.5l7.5-2.5" stroke="#a9e34b" stroke-width="3" stroke-linecap="round"/>
+<path d="M29 33l7-2M31 29l5 1.6" stroke="#5c940d" stroke-width="1.2" stroke-linecap="round"/>
+<path d="M58 37l8.5 2M59.5 42.5l8-1M61 48l7.5 1.5" stroke="#ffd43b" stroke-width="3.4" stroke-linecap="round"/>
+<circle cx="45" cy="43" r="3" fill="none" stroke="#be4bdb" stroke-width="1.8"/>
+<circle cx="52" cy="35" r="2.5" fill="none" stroke="#be4bdb" stroke-width="1.6"/>
+<circle cx="39" cy="53" r="2.4" fill="none" stroke="#e03131" stroke-width="2"/>
+<circle cx="66" cy="57" r="2.2" fill="none" stroke="#e03131" stroke-width="2"/>
+<path d="M50 61c3-5 9-6 12-3-3 4-8 5-12 3z" fill="#2b8a3e"/>
+<path d="M25 64c2-4.5 7.5-5.5 10.5-2.5-3 3.5-7.5 4.5-10.5 2.5z" fill="#2b8a3e"/>
+<path d="M60 27c3-3.5 8-3.5 10-.5-3 3-7.5 3.5-10 .5z" fill="#2f9e44"/>
+<path d="M42 25.5l6 1M44 29l5.5-1M43.5 22.5l5 2.2" stroke="#f06595" stroke-width="2.2" stroke-linecap="round"/>
+<ellipse cx="50" cy="48.5" rx="5.2" ry="3.6" fill="#2b1a10"/>
+<ellipse cx="48.6" cy="47.4" rx="1.8" ry="1" fill="#7b5e57"/>
+</symbol>
+<symbol id="t-hokkien" viewBox="0 0 96 96">
+<circle cx="49.5" cy="50.5" r="44" fill="#000" opacity=".09"/>
+<circle cx="48" cy="48" r="44" fill="#fff"/>
+<circle cx="48" cy="48" r="40.5" fill="none" stroke="#1c7ed6" stroke-width="1.6"/>
+<circle cx="48" cy="48" r="37" fill="#eef0f2"/>
+<circle cx="48" cy="48" r="33" fill="#cf3a0e"/>
+<path d="M26 38c7-9 22-11 33-5" fill="none" stroke="#e8590c" stroke-width="7" stroke-linecap="round" opacity=".75"/>
+<circle cx="30" cy="31" r="1.8" fill="#ff922b"/><circle cx="71" cy="61" r="1.6" fill="#ff922b"/><circle cx="37" cy="70" r="1.4" fill="#ff922b"/>
+<path d="M21 51c5-5 9 3 14-2s9 3 14-2M44 69c4-4 8 2 12-1.5s8 2 12-1.5" fill="none" stroke="#ffd43b" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M25 61c4-3 8 1 12-1M55 28c4-3 8 1 12-1" fill="none" stroke="#fff3e0" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M28 41a7.5 7.5 0 0 1 12.5-6.5M55 46a7.5 7.5 0 0 1 12.5-6.5M41 62a7.5 7.5 0 0 1 12.5-6" fill="none" stroke="#ff6b6b" stroke-width="5.6" stroke-linecap="round"/>
+<path d="M28 41a7.5 7.5 0 0 1 12.5-6.5M55 46a7.5 7.5 0 0 1 12.5-6.5M41 62a7.5 7.5 0 0 1 12.5-6" fill="none" stroke="#ffc9c9" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2 2.4"/>
+<path d="M40.5 34.5l4.5-3-.5 5.5zM67.5 39.5l4.5-3-.5 5.5zM53.5 56l4.5-2.8-.8 5.2z" fill="#fa5252"/>
+<ellipse cx="65" cy="58" rx="7.8" ry="6.8" fill="#fff"/>
+<circle cx="65" cy="58" r="3.9" fill="#fcc419"/>
+<circle cx="65" cy="58" r="1.9" fill="#f59f00"/>
+<path d="M33 54c4-4.5 10-4.5 12.5-1-4 3.5-9.5 4.5-12.5 1z" fill="#40c057"/>
+<path d="M44 51l8-6M47 49l2 6" stroke="#8ce99a" stroke-width="2.2" stroke-linecap="round"/>
+<rect x="46" y="23.5" width="10" height="5.5" rx="2.2" fill="#f6d5c4" stroke="#e8a598" stroke-width="1" transform="rotate(-10 51 26)"/>
+<circle cx="31" cy="48" r="1.3" fill="#7a4a1e"/><circle cx="57" cy="52" r="1.3" fill="#7a4a1e"/><circle cx="47" cy="40" r="1.3" fill="#7a4a1e"/><circle cx="69" cy="48" r="1.3" fill="#7a4a1e"/><circle cx="36" cy="63" r="1.3" fill="#7a4a1e"/>
+</symbol>
+<symbol id="t-curry" viewBox="0 0 96 96">
+<circle cx="49.5" cy="50.5" r="44" fill="#000" opacity=".09"/>
+<circle cx="48" cy="48" r="44" fill="#fff"/>
+<circle cx="48" cy="48" r="40.5" fill="none" stroke="#1c7ed6" stroke-width="1.6"/>
+<circle cx="48" cy="48" r="37" fill="#eef0f2"/>
+<circle cx="48" cy="48" r="33" fill="#ef8a06"/>
+<path d="M21 47c8-8 20 4 28-3s14 2 21 6M29 65c6-3 12 1 18-1" fill="none" stroke="#ffd8a8" stroke-width="3" stroke-linecap="round" opacity=".95"/>
+<path d="M23 55c5-4 9 2 14-1.5s9 2 14-1.5" fill="none" stroke="#ffe066" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M50 67c4-3 8 1 12-1M40 30c4-3 8 1 12-1" fill="none" stroke="#fff3e0" stroke-width="1.8" stroke-linecap="round"/>
+<g transform="rotate(-12 31 34)"><rect x="25" y="29" width="12" height="10" rx="3.2" fill="#b8651d"/><rect x="27.5" y="31" width="7" height="6" rx="2.2" fill="#e8a15c"/><circle cx="29.5" cy="33" r=".9" fill="#b8651d"/><circle cx="32.5" cy="35" r=".9" fill="#b8651d"/></g>
+<g transform="rotate(10 61 32)"><rect x="55" y="27" width="12" height="10" rx="3.2" fill="#b8651d"/><rect x="57.5" y="29" width="7" height="6" rx="2.2" fill="#e8a15c"/><circle cx="59.5" cy="31" r=".9" fill="#b8651d"/><circle cx="62.5" cy="33" r=".9" fill="#b8651d"/></g>
+<g transform="rotate(-6 59 58)"><rect x="53" y="53" width="12" height="10" rx="3.2" fill="#b8651d"/><rect x="55.5" y="55" width="7" height="6" rx="2.2" fill="#e8a15c"/><circle cx="57.5" cy="57" r=".9" fill="#b8651d"/><circle cx="60.5" cy="59" r=".9" fill="#b8651d"/></g>
+<ellipse cx="42" cy="44" rx="3.2" ry="2.4" fill="#6b4226"/><ellipse cx="48" cy="50" rx="3" ry="2.2" fill="#6b4226"/><ellipse cx="37" cy="57" rx="3" ry="2.2" fill="#6b4226"/><ellipse cx="70" cy="45" rx="2.8" ry="2" fill="#6b4226"/>
+<path d="M40 69c2-3 6-3 7 0M64 68c2-3 5.5-3 6.5 0" fill="none" stroke="#ff8787" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M46 37c3-4 8.5-4.5 11-1.5-3 3.5-8 4-11 1.5z" fill="#2b8a3e"/>
+<path d="M22 44c2-4 7-4.5 9.5-1.5-3 3-7 3.5-9.5 1.5z" fill="#2b8a3e"/>
+<path d="M63 41c1-4.5 8-4.5 9 0s-8 4.5-9 0z" fill="#c92a2a"/>
+<circle cx="66" cy="40" r="1.2" fill="#ff8787"/>
+</symbol>
+<symbol id="t-ckt" viewBox="0 0 96 96">
+<circle cx="49.5" cy="50.5" r="44" fill="#000" opacity=".09"/>
+<circle cx="48" cy="48" r="44" fill="#fff"/>
+<circle cx="48" cy="48" r="39" fill="none" stroke="#f1f3f5" stroke-width="2"/>
+<g transform="rotate(-14 48 48)"><rect x="19" y="19" width="58" height="58" rx="7" fill="#2f9e44"/><path d="M19 30h58M19 41h58M19 52h58M19 63h58" stroke="#69db7c" stroke-width="1" opacity=".55"/></g>
+<path d="M23 50c0-13 11-23 25-23s24 9 24 22-10 24-25 24-24-10-24-23z" fill="#a85a1a"/>
+<path d="M28 45c6-4 10 2 16-2s10 2 16-1M27 54c6-4 11 2 17-2s11 2 17-1M32 63c5-3 9 1 14-1.5s9 1 14-1M33 37c5-3 9 1 14-1.5s8 1 12-.5" fill="none" stroke="#cf8a4a" stroke-width="4.2" stroke-linecap="round"/>
+<circle cx="36" cy="49" r="1.6" fill="#6b3410"/><circle cx="55" cy="58" r="1.6" fill="#6b3410"/><circle cx="60" cy="43" r="1.4" fill="#6b3410"/><circle cx="43" cy="61" r="1.4" fill="#6b3410"/>
+<path d="M30 42a7 7 0 0 1 11.5-6M54 52a7 7 0 0 1 11.5-6" fill="none" stroke="#ff8787" stroke-width="5.2" stroke-linecap="round"/>
+<path d="M30 42a7 7 0 0 1 11.5-6M54 52a7 7 0 0 1 11.5-6" fill="none" stroke="#ffd8d8" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2 2.2"/>
+<path d="M41.5 36l4.5-2.6-.8 5.2zM65.5 46l4.5-2.6-.8 5.2z" fill="#fa5252"/>
+<path d="M44 46l8 3M36 57l7-4M58 63l6-5M47 31l7 2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M52 49l2 .7M43 53l1.6-1" stroke="#fff3bf" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M39 52l5-6M61 55l3 6M34 59l6 1" stroke="#37b24d" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M45 41c2-2.5 5.5-2 6 .5s-4 3.5-6-.5zM59 61c1.5-2 4.5-1.6 5 .4s-3.4 3-5-.4z" fill="#ffd43b"/>
+<circle cx="51" cy="66" r="3" fill="#c92a2a"/><circle cx="51" cy="66" r="1.2" fill="#ff8787"/>
+<circle cx="64" cy="37" r="2.8" fill="#c92a2a"/><circle cx="64" cy="37" r="1.1" fill="#ff8787"/>
+<ellipse cx="34" cy="53.5" rx="2.6" ry="2" fill="#5c3b28"/>
+</symbol>
+</svg>
+
+<div class="bar" id="bar">
+<div class="wrap">
+<div class="sp">
+<button type="button" class="ib" id="menuBtn" aria-label="Open the menu" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.4h17V8h-17zm0 4.8h17v1.6h-17zm0 4.8h17v1.6h-17z"/></svg></button>
+<input id="q" type="search" placeholder="Search Penang" autocomplete="off" enterkeyhint="search" aria-label="Search places">
+<button type="button" class="ib sm" id="qx" aria-label="Clear search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+<button type="button" class="ib" id="svBtn" aria-label="Show saved places" aria-pressed="false"></button>
+</div>
+</div>
+</div>
+
+<div class="wrap">
+<header class="head"><a class="crumb" id="crumb" href="#" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg><span id="crumbL">All destinations</span></a><p class="eyebrow" id="hEye">Food list</p><h1 id="hTitle">Where to eat</h1><p id="hSub"></p></header>
+<div class="filters" id="filters">
+<button type="button" class="chip" id="fOpen" aria-pressed="false"><i class="dot o"></i><span class="l">Open now</span></button>
+<button type="button" class="chip" id="fTime" aria-pressed="false" aria-haspopup="dialog" aria-controls="tsheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg><span class="l">Pick a time</span><svg class="cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg></button>
+<span class="selchip" id="areaW"><select id="fArea" aria-label="Area"><option value="">All areas</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg></span>
+</div>
+<div id="home">
+<div class="dests" id="dests"></div>
+<div class="lists">
+<h2>Your lists</h2>
+<a class="lrow" href="#saved"><span class="c sv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>Saved places<span class="n" id="lSaved">0</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></a>
+<a class="lrow" href="#been"><span class="c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>Places I’ve been<span class="n" id="lBeen">0</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></a>
+</div>
+</div>
+<div id="city" hidden></div>
+<main id="list"></main>
+<footer id="fHome">
+<p>Tap a destination to see where to eat. <b>Google Maps</b> opens each place’s photos and reviews, and <b>Waze</b> starts car navigation.</p>
+<p>Destination photos are AI-generated. Food photos and ratings come live from Google Maps. Open and closed times use Malaysia time.</p>
+</footer>
+<div id="fCity" class="endpad" hidden></div>
+</div>
+
+<div class="scrim" id="dscrim"></div>
+<nav id="drawer" aria-label="Menu" tabindex="-1">
+<div class="dh"><div><span class="dt">Food list</span><small id="dSub">Penang · Ipoh</small></div><button type="button" class="ib" id="dClose" aria-label="Close the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+<div class="dlab"><p class="dlabel">Destinations</p><a class="dall" href="#">See all</a></div>
+<div class="dgrid" id="dCities"></div>
+<div class="dline"></div>
+<a class="ditem" href="#saved" data-view="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg>Saved places <span class="n" id="dSaved">0</span></a>
+<a class="ditem" href="#been" data-view="been"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 7.58 10 14.17l-3.59-3.58L5 12l5 5 8-8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg>Places I’ve been <span class="n" id="dBeenN">0</span></a>
+<p class="dfoot">Open and closed times use Malaysia time.</p>
+</nav>
+
+<div class="scrim" id="tscrim"></div>
+<div id="tsheet" role="dialog" aria-modal="true" aria-labelledby="tTitle" tabindex="-1">
+<div class="grab" aria-hidden="true"></div>
+<h2 id="tTitle">Choose a time</h2>
+<p class="tsub">See what’s open on another day or at another hour.</p>
+<p class="tl" id="tDayL">Day</p>
+<div class="days" id="tDays" role="group" aria-labelledby="tDayL"></div>
+<label class="tl" for="tTime">Time</label>
+<div class="tsel"><select id="tTime"></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg></div>
+<button type="button" class="big" id="tApply">Show places open then</button>
+<button type="button" class="link" id="tNow">Use the current time</button>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="dName" tabindex="-1" hidden></div>
+<div id="toast" role="status"></div>
+
+<script id="data" type="application/json">{"penang":[["1201624","Green House Prawn Mee & Loh Mee (223 Jalan Burma)","b","GT","Restoran Old Green House, 223 Jalan Burma","10050","+60 16-406 1717",5.423646,100.321017,"Street Food",1,"Y","x|1600-2200|1600-2200|1600-2200|1600-2200|1600-2200|1600-2200","green-house-prawn-mee-loh-mee"],["1201632","Au Jardin","1","GT","The Warehouse@Hin Bus Depot, 125 Jalan Timah","10150","+60 12-428 9594",5.412,100.327,"European Contemporary",4,"Y","x|x|x|1130-1400,1715-2200|1130-1400,1715-2200|1130-1400,1715-2200|1130-1400,1715-2200","au-jardin"],["1201640","Auntie Gaik Lean's Old School Eatery","1","GT","1 Lebuh Bishop","10200","+60 17-434 4398",5.418052,100.34238,"Peranakan",2,"Y","x|x|1200-1430,1800-2130|1200-1430,1800-2130|1200-1430,1800-2130|1200-1430,1800-2130|1200-1430,1800-2130","auntie-gaik-lean-s-old-school-eatery"],["1201643","Penang Road Famous Laksa","b","GT","5 Lebuh Keng Kwee","10100","+60 16-446 0543",5.41663,100.33113,"Noodles",1,"N","0900-1730|0900-1730|x|0900-1730|0900-1730|0900-1730|0900-1730","penang-road-famous-laksa"],["1201644","Gēn","s","GT","Unit 6, 8 Gat Lebuh Gereja","10300","+60 12-511 3323",5.416089,100.343212,"Innovative",3,"Y","x|x|1800-2000|1200-1300,1800-2000|1200-1300,1800-2000|1200-1300,1800-2000|1200-1300,1800-2000","gen-1201644"],["1201645","Tok Tok Mee Bamboo Noodle","s","GT","37 Lebuh Campbell","10100","+60 4-261 9875",5.417194,100.335154,"Noodles",1,"Y","0930-1930|0930-1930|0930-1930|x|0930-1930|0930-1930|0930-1930","tok-tok-mee-bamboo-noodle"],["1201646","Jawi House","s","GT","85 Lebuh Armenian","10200","+60 4-261 3680",5.41486,100.33796,"Peranakan",2,"N","1100-2130|x|1100-2130|1100-2130|1100-2130|1100-2130|1100-2130","jawi-house"],["1201696","Fatty Loh Chicken Rice","s","GT","21 Jalan Fettes, Tanjung Bungah","11200","+60 4-899 0888",5.452704,100.302635,"Street Food",1,"N","0930-1700|0930-1700|0930-1700|0930-1700|0930-1700|0930-1700|0930-1700","fatty-loh-chicken-rice"],["1201698","Blanc","s","GT","Macalister Mansion, 228 Jalan Macalister","10400","+60 4-228 3888",5.419219,100.318843,"European Contemporary",3,"Y","1200-1500,1830-2200|1200-1500,1830-2200|1200-1500,1830-2200|1200-1500,1830-2200|1200-1500,1830-2200|1200-1500,1830-2200|1200-1500,1830-2200","blanc-1201698"],["1201701","Kebaya Dining Room","s","GT","14A Lorong Stewart","10200","+60 4-264 2333",5.419132,100.338026,"Peranakan",2,"N","1800-2230|1800-2230|1800-2230|1800-2230|1800-2230|1800-2230|1800-2230","kebaya-dining-room"],["1201708","Goh Thew Chik Hainan Chicken Rice","s","GT","338A-338B Lebuh Chulia","10200","",5.418882,100.335424,"Street Food",1,"N","1000-1600|1000-1600|x|1000-1600|1000-1600|1100-1600|1100-1600","goh-thew-chik-hainan-chicken-rice"],["1201717","Communal Table by Gēn","b","GT","68 Lebuh Presgrave","10300","+60 12-578 3323",5.410999,100.330384,"Malaysian",2,"Y","1700-2200|1700-2200|x|1700-2200|1700-2200|1200-1400,1700-2200|1200-1400,1700-2200","communal-table-by-gen"],["1201739","Teksen","b","GT","18 & 20 Lebuh Carnarvon","10100","+60 12-981 5117",5.417427,100.335985,"Cantonese",2,"Y","1130-1400|x|1130-1400|1130-1400|1130-1400|1130-1400|1130-1400","teksen"],["1202374","Feringgi Grill","s","GT","Mezzanine Level, Rasa Wing Lobby, Shangri-La's Rasa Sayang Resort and Spa, Batu Feringgi Beach","11100","+60 4-888 8788",5.480625,100.25574,"European Contemporary",3,"N","1800-2230|1800-2230|1800-2230|1800-2230|1800-2230|1800-2230|1800-2230","feringgi-grill"],["1202387","Bite N Eat Dindigul Biriyani","s","GT","43 Lebuh Penang","10200","+60 4-261 4532",5.417688,100.340593,"Indian",2,"N","1030-2200|1030-2200|1030-2200|1030-2200|1030-2200|1030-2200|1030-2200","bite-n-eat-dindigul-biriyani"],["1202390","Ali Nasi Lemak Daun Pisang","s","GT","Sri Weld Food Court, 19 Lebuh Pantai","10300","+60 16-407 0717",5.417812,100.342829,"Street Food",1,"N","0700-1400|0700-1400|0700-1400|0700-1400|0700-1400|0700-1300|x","ali-nasi-lemak-daun-pisang"],["1202413","Ivy's Nyonya Cuisine","b","GT","100-104 Jalan Kedah","10050","+60 13-433 7878",5.419764,100.327651,"Peranakan",2,"Y","x|1130-1500,1730-2130|1130-1430|1130-1430,1730-2130|1130-1430,1730-2130|1130-1430,1730-2130|1130-1430,1730-2130","ivy-s-nyonya-cuisine"],["1202418","Bali Hai Seafood Market","s","GT","90 Persiaran Gurney","10250","+60 4-228 1272",5.433904,100.315129,"Fish and Seafood",2,"N","1600-0000|0800-1430,1600-0000|0800-1430,1600-0000|0800-1430,1600-0000|0800-1430,1600-0000|0800-1430,1600-0000|0800-1430,1600-0000","bali-hai-seafood-market"],["1202429","Pitt Street Koay Teow Soup","s","GT","183 Lebuh Carnarvon","10100","+60 17-479 3208",5.41501,100.33448,"Noodles",1,"N","0830-1400|0830-1400|0830-1400|0830-1400|0830-1400|0830-1400|x","pitt-street-koay-teow-soup"],["1202430","Moh Teng Pheow Nyonya Koay","b","GT","Jalan Masjid, off Lebuh Chulia","10200","+60 12-415 2677",5.419303,100.335362,"Small eats",1,"Y","1000-1700|1000-1700|1000-1700|1000-1700|1000-1700|1000-1700|1000-1700","moh-teng-pheow-nyonya-koay"],["1202438","Flower Mulan","s","GT","48 Jalan Burma","10050","+60 16-422 7377",5.418395,100.328447,"Peranakan",2,"N","1200-2100|1200-2100|x|1200-2100|1200-2100|1200-2100|1200-2100","flower-mulan"],["1202444","Rasa Rasa","b","GT","59 Gat Lebuh Chulia","10300","+60 12-442 2570",5.414058,100.340622,"Peranakan",1,"Y","0830-1600|0900-1600|x|0830-1600|0830-1600|0900-1600|0900-1600","rasa-rasa"],["1202485","Bridge Street Prawn Noodle","b","GT","533 Lebuh Pantai","10300","+60 10-566 2217",5.411785,100.333995,"Street Food",1,"N","x|0700-1430|x|0700-1430|0700-1430|0700-1200|0700-1300","bridge-street-prawn-noodle"],["1203629","Duck Blood Curry Mee","b","GT","223B Jalan Burma","10050","+60 12-438 2149",5.423869,100.320924,"Street Food",1,"N","1200-2200|1200-2200|1200-2200|x|1200-2200|1200-2200|1200-2200","duck-blood-curry-mee"],["1203630","Bibik's Kitchen","b","GT","73 Jalan Sri Bahari","10050","+60 12-669 7488",5.42124,100.33207,"Peranakan",2,"N","x|1130-1500,1800-2100|1130-1500,1800-2100|1130-1500,1800-2100|1130-1500,1800-2100|1130-1500,1800-2100|1130-1500,1800-2100","bibik-s-kitchen"],["1203631","Neighbourwood","b","SP","3427 Jalan Kulim, Taman Bukit Mas, Bukit Mertajam","14000","+60 12-903 0862",5.352027,100.47592,"European Contemporary",2,"Y","1130-1500,1730-2230|x|x|1130-1500,1730-2230|1130-1500,1730-2230|1130-1500,1730-2230|1130-1500,1730-2230","neighbourwood"],["1203634","The Pinn","s","GT","58 Pengkalan Weld","10300","+60 12-761 4316",5.412166,100.337699,"Small eats",1,"Y","1100-1500,1630-2100|x|1100-1500,1630-2100|1100-1500,1630-2100|1100-1500,1630-2100|1100-2100|1100-2100","the-pinn"],["1203636","Curios-City","s","GT","164A-B Lebuh Victoria","10300","+60 14-210 5236",5.41337,100.33858,"Innovative",2,"Y","x|x|1800-0000|1800-0000|1800-0000|1800-0000|1800-0000","curios-city"],["1203657","Wan Dao Tou Assam Laksa","b","GT","1 Jalan Gottlieb","10350","+60 16-480 6558",5.433677,100.303137,"Street Food",1,"N","x|1100-1700|1100-1700|1100-1700|1100-1700|1100-1700|1100-1700","wan-dao-tou-assam-laksa"],["1203659","BM Yam Rice","b","SP","7 Jalan Murthy, Bukit Mertajam","14000","+60 12-564 6104",5.360882,100.462294,"Teochew",1,"N","0900-1500|0900-1500|x|0900-1500|0900-1500|0900-1500|0900-1500","bm-yam-rice"],["1203661","Taman Bukit Curry Mee","b","SP","Jalan Bukit Kecil, Taman Bukit, Bukit Mertajam","14000","+60 12-486 1852",5.354801,100.459515,"Street Food",1,"N","x|0600-0900|0600-0900|0600-0900|0600-0900|0600-0900|0600-0900","taman-bukit-curry-mee"],["1203664","Air Itam Sister Curry Mee","s","GT","612 T, Jalan Air Itam Pekan Ayer Itam","11500","+60 12-410 8152",5.400547,100.278382,"Street Food",1,"Y","0730-1300|x|0730-1300|0730-1300|0730-1300|0730-1300|0730-1300","air-itam-sister-curry-mee"],["1203667","WhatSaeb Boat Noodles","s","GT","173 Lebuh Carnarvon","10100","+60 17-555 6133",5.414781,100.334452,"Thai",1,"Y","1200-1500,1730-2200|x|1200-1500,1730-2200|1200-1500,1730-2200|1200-1500,1730-2200|1200-2200|1200-2200","whatsaeb-boat-noodles"],["1203679","Ming Qin Charcoal Duck Egg Char Koay Teow","b","SP","Lot 1487, Jalan Betik, Sungai Rambai, Bukit Mertajam","14000","+60 16-401 9092",5.36109,100.45285,"Noodles",1,"N","x|1800-2300|1800-2300|1800-2300|1800-2330|1800-2330|1800-2300","ming-qing-charcoal-duck-egg-char-koay-teow"],["1203682","Bee See Heong","s","SP","4166 Jalan Kampung Benggali, Butterworth","12200","+60 4-323 8701",5.408959,100.3715,"Malaysian",1,"N","1130-1430,1800-2030|1130-1430,1800-2030|1130-1430,1800-2030|1130-1430,1800-2030|1130-1430,1800-2030|1130-1430,1800-2030|1130-1430,1800-2030","bee-see-heong"],["1203684","Sardaarji","b","GT","6 Lebuh China","10200","+60 4-306 1902",5.417093,100.341149,"Indian",2,"N","1200-1500,1700-2200|1200-1500,1700-2200|1200-1500,1700-2200|1200-1500,1700-2200|1200-1500,1700-2200|1200-1500,1700-2200|1200-1500,1700-2200","sardaarji"],["1203685","La Vie","s","GT","Le Dream Boutique Hotel, 139 Jalan Pintal Tali","10100","+60 12-402 1342",5.415451,100.332972,"European Contemporary",3,"N","x|1800-2230|1800-2230|1800-2230|1800-2230|1800-2230|1800-2230","la-vie-1203685"],["1203686","Thara","b","GT","5 Lorong Prangin","10100","+60 14-990 1400",5.412747,100.334413,"Thai",2,"N","1200-1500,1700-2200|1200-1500,1700-2200|1700-2200|x|1200-1500,1700-2200|1200-1500,1700-2200|1200-1500,1700-2200","thara"],["1203753","Bao Teck Tea House","s","GT","25 Lebuh Melayu","10300","+60 4-263 1100",5.413364,100.335211,"Dim Sum",2,"N","0800-1500|0800-1500|0800-1500|0800-1500|0800-1700|0800-1700|0800-1700","bao-teck-tea-house"],["1207634","Penang Famous Samosa","s","GT","45 Lebuh Queen","10200","+60 16-477 5786",5.417663,100.338952,"Street Food",1,"N","1000-1900|1000-1900|1000-1900|1000-1900|1000-1900|1000-1900|1000-1900","penang-famous-samosa"],["1207680","Sambal","s","GT","300 Lebuh Pantai","10300","+60 17-567 4778",5.414059,100.337777,"Asian Contemporary",2,"N","x|1200-2200|1200-2200|1200-2200|1200-2200|1200-2200|1200-2200","sambal-1207680"],["1207686","Sister Yao’s Char Koay Kak","b","GT","96 Lorong Macalister","11400","+60 16-420 6438",5.417053,100.329074,"Street Food",1,"N","0700-1200|0700-1200|x|x|0700-1200|0700-1200|0700-1200","sister-yao-s-char-koay-kak"],["1207687","Hot Bowl White Curry Mee","b","GT","58C Jalan Rangoon","10400","+60 4-227 3168",5.418088,100.324388,"Noodles",1,"N","x|0800-1430|0800-1430|0800-1430|0800-1430|0800-1430|0800-1430","hot-bowl-white-curry-mee"],["1207699","Ceki","s","GT","11-A Jalan Sri Bahari","10050","+60 11-1051 7976",5.421106,100.332228,"Peranakan",2,"N","1130-1500,1730-2200|x|1130-1500,1730-2200|1130-1500,1730-2200|1130-1500,1730-2200|1130-1500,1730-2200|1130-1500,1730-2200","ceki"],["1207708","Fook Cheow Cafe","s","GT","122I Jalan Hutton","10050","+60 16-454 3281",5.42145,100.328492,"Noodles",1,"N","0600-1230|0600-1230|0600-1230|0600-1230|0600-1230|0600-1230|x","fook-cheow-cafe"],["1207715","My Own Café","b","GT","2 Lebuh Cannon","10200","+60 16-485 1050",5.41528,100.336767,"Street Food",1,"N","1000-1600|1000-1600|x|1000-1600|1000-1600|1000-1600|1000-1600","my-own-cafe"],["1207716","Ghee Lian","b","GT","Lot No. 39, MBPP Kompleks Makanan Medan Renong Padang Kota Lama, 4 Jalan Tun Syed Sheh Barakhbah","10200","+60 12-450 8595",5.42297,100.340705,"Street Food",1,"N","1800-2200|1800-2200|x|1800-2200|1800-2200|1800-2200|1800-2200","ghee-lian"],["1207765","888 Hokkien Mee","s","GT","67-A Lebuh Presgrave","10300","",5.411102,100.330655,"Street Food",1,"N","1500-2130|1500-2130|1500-2130|x|1500-2130|1500-2130|1500-2130","888-hokkien-mee-lebuh-presgrave"],["1207766","Jit Seng Hong Kong Roasted Duck Rice","s","GT","184 Lebuh Carnarvon","10100","+60 16-456 1019",5.415404,100.334431,"Street Food",1,"N","0800-1700|0800-1700|0800-1700|0800-1700|x|0800-1700|0800-1700","jit-seng-hong-kong-roasted-duck-rice"],["1207768","Siam Road Char Koay Teow","b","GT","82 Jalan Siam","10400","",5.414829,100.320943,"Street Food",1,"N","x|1200-1800|1200-1800|1200-1800|1200-1800|1200-1800|x","siam-road-char-koay-teow"],["1207769","Air Itam Duck Rice","s","GT","Air Itam Wet Market, Jalan Pasar","11500","+60 16-430 8669",5.40148,100.278115,"Street Food",1,"N","x|1530-2030|1530-2030|1530-2030|1530-2030|1530-2030|1530-2030","air-itam-duck-rice"],["1210264","RR Nyonya House","s","GT","62 & 64 Lorong Macalister","10400","+60 4-227 4888",5.416138,100.328399,"Peranakan",2,"N","1130-1400,1800-2100|x|1130-1400,1800-2100|1130-1400,1800-2100|1130-1400,1800-2100|1130-1400,1800-2100|1130-1400,1800-2100","rr-nyonya-house"],["1210269","Penang Road Famous Jin Kor Char Kuey Teow","b","GT","Joo Hooi Cafe, 475 Jalan Penang","10000","+60 14-903 3561",5.417117,100.330564,"Street Food",1,"N","0930-1700|0930-1700|0930-1700|0930-1700|0930-1700|0930-1700|0930-1700","penang-road-famous-jin-kor-char-kuey-teow"],["1210270","BM Cathay Pancake","b","SP","next to the entrance of Cathay Food Court, Jalan Aston, Bukit Mertajam","14000","+60 16-411 1381",5.362433,100.463702,"Street Food",1,"N","1200-1700|1200-1700|1200-1700|x|x|1200-1700|1200-1700","bm-cathay-pancake"],["1214584","Jaloux","s","GT","24 Lebuh King","10200","+60 16-452 9882",5.418738,100.340294,"Italian",2,"N","1200-1400|x|x|x|1200-1400|1200-1400|1200-1400","jaloux"],["1214618","Super Star Koay Teow Soup (78 Lebuh Kimberley)","b","GT","78 Lebuh Kimberley","10100","+60 16-455 5165",5.416393,100.332847,"Street Food",1,"N","0800-2200|0800-2200|x|0800-2200|0800-2200|0800-2200|0800-2200","super-star-koay-teow-soup"],["1214636","Laksalicious","b","GT","117-117A Jalan Hutton","10050","+60 4-229 9178",5.42018,100.330073,"Malaysian",1,"N","x|1130-1900|1130-1900|1130-1900|1130-1900|1130-1900|1130-1900","laksalicious"],["1214644","Firewood","s","GT","15 Jalan Masjid Kapitan Keling","10200","+60 17-989 9246",5.418981,100.339306,"Barbecue",3,"N","x|1200-1430,1730-2200|1200-1400,1730-2200|1200-1430,1730-2200|1200-1430,1730-2200|1200-1430,1730-2200|1200-1430,1730-2200","firewood"],["1214743","Winn's Cafe","b","GT","38 Jalan Cantonment","10350","+60 19-451 1631",5.428297,100.310619,"Peranakan",2,"N","1100-1500,1800-2200|1100-1500,1800-2200|1100-1500,1800-2200|1100-1500,1800-2200|1100-1500,1800-2200|1100-1500,1800-2200|x","winn-s-cafe"],["1214799","Christoph's","s","GT","55, Lorong Stewart","10300","+60 10-801 0188",5.419123,100.337777,"Austrian",2,"Y","1800-2200|1800-2200|1800-2200|1800-2200|1200-1500,1800-2200|1200-1500,1800-2200|x","christoph-s"],["1215608","Nyonya Willow","s","GT","72-1-3 Arena Curve, Jalan Mahsuri, Bandar Sunway Tunas, Bayan Lepas","11900","+60 12-773 7573",5.326242,100.280146,"Peranakan",2,"N","x|1145-1400,1800-2100|1145-1400,1800-2100|1145-1400,1800-2100|1145-1400,1800-2100|1145-1400,1800-2100|1145-1400,1800-2100","nyonya-willow"],["1215630","Ravi's Famous Apom Manis","b","GT","319 Jalan Burma","10350","+60 12-470 7019",5.430537,100.312666,"Street Food",1,"N","x|1800-2200|1800-2200|x|1800-2200|1800-2200|1800-2200","ravi-s-famous-apom-manis"],["1215632","Serabai Istimewa","b","GT","18 Astaka Taman Tun Sardon, 25 Pintasan Pemancar 5","11700","+60 13-490 0084",5.369423,100.305938,"Street Food",1,"N","x|x|0630-1000|0630-1000|0630-1000|0630-1000|0630-1000","serabai-istimewa"],["1215633","Lucky Hole","s","GT","23N Lebuh Pantai","10200","+60 12-435 3134",5.41759,100.34251,"European Contemporary",2,"N","x|x|1800-0000|1800-0000|1800-0100|1800-0100|1800-0000","lucky-hole"],["1215634","Lum Lai Duck Meat Koay Teow Th'ng","b","GT","Pasar Lebuh Cecil, 24 Lebuh Cecil","10300","+60 12-433 6680",5.407392,100.328729,"Street Food",1,"N","0700-1700|0700-1700|0700-1700|0700-1700|0700-1700|0700-1700|0700-1700","lum-lai-duck-meat-koay-teow-th-ng"],["1219068","Sifu","b","GT","154 Jalan Pintal Tali","10100","+60 12-410 6688",5.415507,100.332249,"Peranakan",2,"N","1130-1500,1800-2145|1130-1500,1800-2145|x|1130-1500,1800-2145|1130-1500,1800-2145|1130-2145|1130-2145","sifu"],["1219091","Sood by Chef Ton","s","GT","33 Lebuh Farquhar","10200","+60 19-898 2131",5.423292,100.334704,"Thai contemporary",3,"Y","1200-1430,1800-2330|1200-1430,1800-2330|1200-1430,1800-2330|1200-1430,1800-2330|1200-1430,1800-2330|1200-1430,1800-2330|1200-1430,1800-2330","sood-by-chef-ton"],["1241081","Peninsula House","s","GT","Level 1, India House, 25B Lebuh Pantai","10300","+60 16-439 1335",5.417462,100.342387,"Australian Contemporary",2,"N","1200-1600,1800-2300|1200-1600,1800-2300|1200-1600,1800-2300|1200-1600,1800-2300|1200-1600,1800-2300|1200-1600,1800-2300|1200-1600,1800-2300","peninsula-house"],["1241140","Awesome Char Koay Teow","b","GT","New KK99 Cafe, 99 Jalan Lembah Permai, Tanjung Bungah","11200","+60 12-482 6118",5.458657,100.282398,"Street Food",1,"N","0900-1530|0900-1530|0900-1530|0900-1530|0900-1530|0900-1530|x","awesome-char-koay-teow"],["1241141","Du-An (Lebuh Pantai)","s","GT","251 Lebuh Pantai","10300","+60 10-372 5353",5.41324,100.33723,"Malaysian",2,"N","1030-2130|1030-2130|1030-2130|1030-2130|1030-2130|0930-2130|0930-2130","du-an-lebuh-pantai"],["1241187","Blacklinen","s","GT","Level 9, The Millen, 55 Jalan Sultan Ahmad Shah","10050","+60 19-491 7168",5.427455,100.321361,"Barbecue",3,"Y","1200-1430,1830-2230|1200-1430,1830-2230|1200-1430,1830-2230|1200-1430,1830-2230|1200-1430,1830-2230|1200-1430,1830-2230|1200-1430,1830-2230","blacklinen"],["1241290","Bee Hwa Cafe","b","GT","10 Lebuh Dickens, George Town","10050","+60 12-854 0005",5.418937,100.330955,"Malaysian",1,"N","0700-1500|0700-1500|0700-1500|0700-1500|0700-1500|0700-1500|x","bee-hwa-cafe"],["1241310","Mémoire","s","GT","316 Lebuh Pantai, George Town","10300","+60 16-456 7771",5.413893,100.337401,"Innovative",3,"N","1200-1430,1800-2200|x|1200-1430,1800-2200|1200-1430,1800-2200|1200-1430,1800-2200|1200-1430,1800-2200|1200-1430,1800-2200","memoire-1241310"],["1250303","Hameediyah (164A Lebuh Campbell)","s","GT","164A Lebuh Campbell","10100","+60 4-261 1095",5.418683,100.332493,"Malaysian",1,"N","","hameediyah-164a-lebuh-campbell"],["1250414","Deens Maju (Jalan Gurdwara)","s","GT","168 & 170 Jalan Gurdwara","10300","+60 12-425 2421",5.409767,100.328118,"Malaysian",1,"N","","deens-maju-jalan-gurdwara"],["1251707","Khaosan","s","GT","56 Lebuh Campbell","10200","+60 10-918 2378",5.417647,100.334711,"Thai contemporary",2,"N","x|1800-2300|1800-2300|1800-2300|1800-2300|1800-2300|1800-2300","khaosan"],["1251736","Lemon Koay Teow Soup","b","SP","4415 Lorong Cengal 5, Butterworth","13400","+60 13-518 8817",5.441466,100.3945,"Street Food",1,"N","","lemon-koay-teow-soup"],["1251760","See Kong Ooi","s","GT","27 Lebuh Noordin","10300","+60 16-444 9990",5.411479,100.33195,"Peranakan",2,"N","1600-2200|1600-2200|1600-2200|1600-2200|x|1130-1500,1800-2200|1130-1500,1800-2200","see-kong-ooi"],["1253628","Root House by Gēn","s","GT","1926 Heritage Hotel, 227 Jalan Burma","10050","+60 12-827 1926",5.423855,100.320615,"Chinese Contemporary",3,"N","","root-house-by-gen"]],"ipoh":[]}</script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  .replace(/[‘’`]/g, "'")
+  .replace(/\b(kway|kuey|kueh|kuay|kwey|kuih)\b/g, 'koay')
+  .replace(/\bassam\b/g, 'asam')
+  .replace(/\bckt\b/g, 'char koay teow')
+  .replace(/\bbkt\b/g, 'bak kut teh');
+
+const PATH = {
+  star: 'M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
+  face: 'M11.99 2C6.47 2 2 6.47 2 12s4.47 10 9.99 10S22 17.53 22 12 17.52 2 11.99 2zM8.5 8c.83 0 1.5.67 1.5 1.5S9.33 11 8.5 11 7 10.33 7 9.5 7.67 8 8.5 8zM12 18c-2.28 0-4.22-1.66-5-4h10c-.78 2.34-2.72 4-5 4zm3.5-7c-.83 0-1.5-.67-1.5-1.5S14.67 8 15.5 8s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z',
+  fork: 'M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z',
+  place: 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z',
+  placeO: 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zM7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 2.88-2.88 7.19-5 9.88C9.92 16.21 7 11.85 7 9zm5 2.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  heart: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
+  heartO: 'M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z',
+  nav: 'M21 3 3 10.53v.98l6.84 2.65L12.48 21h.98L21 3z',
+  car: 'M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z',
+  phone: 'M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z',
+  phoneO: 'M6.54 5c.06.89.21 1.76.45 2.59l-1.2 1.2c-.41-1.2-.67-2.47-.76-3.79h1.51m9.86 12.02c.85.24 1.72.39 2.6.45v1.49c-1.32-.09-2.59-.35-3.8-.75l1.2-1.19M7.5 3H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.49c0-.55-.45-1-1-1-1.24 0-2.45-.2-3.57-.57-.1-.04-.21-.05-.31-.05-.26 0-.51.1-.71.29l-2.2 2.2c-2.83-1.45-5.15-3.76-6.59-6.59l2.2-2.2c.28-.28.36-.67.25-1.02C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1z',
+  cam: 'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2 7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z',
+  book: 'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z',
+  clock: 'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z',
+  down: 'M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z',
+  back: 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+  chk: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
+  ext: 'M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z',
+  spark: 'M12 2c.8 5.2 2.8 8.2 9 9-6.2.8-8.2 3.8-9 9-.8-5.2-2.8-8.2-9-9 6.2-.8 8.2-3.8 9-9zm7.5-.5c.3 1.8 1 2.8 3 3-2 .3-2.7 1.2-3 3-.3-1.8-1-2.7-3-3 2-.2 2.7-1.2 3-3z',
+  list: 'M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5 5.5 6.83 5.5 6 4.83 4.5 4 4.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5 1.5-.68 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z',
+  chev: 'M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z',
+  pics: 'M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4 2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z',
+  chkO: 'M16.59 7.58 10 14.17l-3.59-3.58L5 12l5 5 8-8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z'
+};
+const ic = (k, cls) => `<svg viewBox="0 0 24 24" aria-hidden="true"${cls ? ` class="${cls}"` : ''}><path d="${PATH[k]}"/></svg>`;
+const ill = (k) => `<svg viewBox="0 0 96 96" aria-hidden="true"><use href="#i-${k}"/></svg>`;
+
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const FULLDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const DIST = {
+  '1': { l: 'One MICHELIN Star', s: 'One Star', i: 'star' },
+  b: { l: 'Bib Gourmand', s: 'Bib Gourmand', i: 'face' },
+  s: { l: 'MICHELIN-Selected', s: 'Selected', i: 'fork' }
+};
+const glyph = (d, cls) => (DIST[d] ? ic(DIST[d].i, cls) : '');
+const DISH = [
+  { id: 'ckt', l: 'Char Koay Teow', k: 'wok', t: 't-ckt' }, { id: 'asam', l: 'Asam Laksa', k: 'laksa', t: 't-laksa' },
+  { id: 'hok', l: 'Hokkien Mee', k: 'hokkien', t: 't-hokkien' }, { id: 'curry', l: 'Curry Mee', k: 'curry', t: 't-curry' },
+  { id: 'bkt', l: 'Bak Kut Teh', k: 'bowl' }
+];
+const dishLabel = (id) => (DISH.find((c) => c.id === id) || {}).l || '';
+const TAGS = {
+  ckt: ['1241140', '1207768', '1210269', '1203679'],
+  asam: ['1201643', '1203657', '1214636'],
+  hok: ['1207765', '1202485', '1201624'],
+  curry: ['1203629', '1207687', '1203661', '1203664']
+};
+const NEW = new Set(['1251736', '1215632', '1250414', '1202438', '1250303', '1251707', '1253628', '1251760']);
+const AWARD = { '1253628': 'Opening of the Year 2027' };
+const CITIES = [
+  { id: 'penang', name: 'Penang', home: 'George Town', img: 'img/penang-2.jpg', sub: (n) => n + ' places · MICHELIN Guide 2027',
+    areas: [[/Tanjung Bungah/i, 'Tanjung Bungah'], [/Batu Feringgi/i, 'Batu Ferringhi'], [/Air Itam|Ayer Itam/i, 'Air Itam'], [/Bayan Lepas/i, 'Bayan Lepas'], [/Tun Sardon/i, 'Gelugor'], [/Butterworth/i, 'Butterworth'], [/Bukit Mertajam/i, 'Bukit Mertajam']],
+    order: ['George Town', 'Air Itam', 'Tanjung Bungah', 'Batu Ferringhi', 'Gelugor', 'Bayan Lepas', 'Butterworth', 'Bukit Mertajam'] },
+  { id: 'ipoh', name: 'Ipoh', home: 'Ipoh', img: 'img/ipoh-2.jpg', sub: (n) => (n ? n + ' places' : 'Your Ipoh food stops'), areas: [], order: ['Ipoh'] }
+];
+const cityOf = (id) => CITIES.find((c) => c.id === id) || CITIES[0];
+
+function kindOf(name, cu) {
+  const n = norm(name);
+  if (/char koay (teow|kak)/.test(n)) return 'wok';
+  if (/grill/.test(n)) return 'grill';
+  if (/laksa/.test(n)) return 'laksa';
+  if (/hokkien mee|prawn mee|prawn noodle/.test(n)) return 'hokkien';
+  if (/curry mee/.test(n)) return 'curry';
+  if (/laksa|curry mee|prawn|hokkien mee|loh mee|noodle|koay teow (soup|th.ng)|tok tok mee|bak kut teh|\bmee\b/.test(n)) return 'bowl';
+  if (/\brice\b|nasi|biriyani|biryani/.test(n)) return 'rice';
+  if (/pancake|apom|serabai|samosa|nyonya koay/.test(n)) return 'kuih';
+  const c = { 'Dim Sum': 'dimsum', Barbecue: 'grill', Peranakan: 'tiffin', Noodles: 'bowl' }[cu];
+  if (c) return c;
+  if (/cafe|tea house|coffee|kopi/.test(n)) return 'cup';
+  if (/contemporary|innovative|italian|austrian|french|european/i.test(cu)) return 'fine';
+  return { 'Small eats': 'kuih', Malaysian: 'rice', Indian: 'rice', Cantonese: 'wok', Teochew: 'wok', 'Fish and Seafood': 'wok', Thai: 'bowl' }[cu] || 'bowl';
+}
+function shortSt(st) {
+  if (st.length <= 40) return st;
+  const parts = st.split(', ');
+  for (let i = parts.length - 1; i >= 0; i--) if (/\d/.test(parts[i])) return parts[i];
+  const road = parts.find((x) => /^(Jalan|Lebuh|Lorong|Persiaran|Pengkalan|Gat Lebuh)\b/.test(x));
+  if (road) return road;
+  return parts.reduce((a, b) => (b.length > a.length ? b : a), '');
+}
+function parseHours(h) {
+  if (!h) return null;
+  return h.split('|').map((s) => (!s || s === 'x') ? [] : s.split(',').map((r) => {
+    const [a, b] = r.split('-').map((t) => (+t.slice(0, 2)) * 60 + (+t.slice(2)));
+    return [a, b <= a ? b + 1440 : b];
+  }));
+}
+
+let RAW = {};
+try { RAW = JSON.parse($('#data').textContent) || {}; } catch (e) { RAW = {}; }
+const P = [];
+for (const C of CITIES) {
+  for (const r of (Array.isArray(RAW[C.id]) ? RAW[C.id] : [])) {
+    const [id, name, d, region, street, postal, tel, lat, lng, cu, price, resv, hours, slug, extra] = r;
+    const area = (C.areas.find(([re]) => re.test(street)) || [0, C.home])[1];
+    const tags = Object.keys(TAGS).filter((k) => TAGS[k].includes(id)).concat(Array.isArray(extra) ? extra.filter((k) => typeof k === 'string') : []);
+    const sst = shortSt(street);
+    const addr = norm(sst).includes(norm(area)) ? sst : area + ' · ' + sst;
+    const key = norm([name, cu, street, area, C.name, (DIST[d] || {}).l, tags.map(dishLabel).join(' '), cu === 'Peranakan' ? 'nyonya' : ''].join(' '));
+    P.push({ id: String(id), name, d: d || '', city: C.id, region, street, postal, tel, lat: +lat, lng: +lng, cu: cu || '', price: +price || 0, resv: resv === 'Y', hours: parseHours(hours), slug, area, tags, addr, key, kind: (DISH.find((c) => c.id === tags[0]) || {}).k || kindOf(name, cu), isNew: NEW.has(String(id)), award: AWARD[id] || '' });
+  }
+}
+const byId = new Map(P.map((p) => [p.id, p]));
+
+/* saved picks and the last city: this browser first, then the page's own store when it answers */
+const LS = 'penang-food-list-v1';
+const cleanPick = (v) => ({ s: !!(v && v.s), v: !!(v && v.v), n: v && typeof v.n === 'string' ? v.n.slice(0, 2000) : '' });
+const S = { city: 'penang', cat: 'all', view: 'home', prev: { v: 'home', c: 'penang', k: 'all' }, q: '', open: false, area: '', when: null, cur: null, pushed: false, picks: new Map() };
+try {
+  const L0 = JSON.parse(localStorage.getItem(LS)) || {};
+  for (const [id, v] of Object.entries(L0.picks || {})) if (byId.has(id) && v && typeof v === 'object') S.picks.set(id, cleanPick(v));
+  if (CITIES.some((c) => c.id === L0.city)) S.city = L0.city;
+} catch (e) { /* storage blocked */ }
+const pick = (id) => S.picks.get(id) || { s: false, v: false, n: '' };
+function saveLocal() {
+  try { localStorage.setItem(LS, JSON.stringify({ picks: Object.fromEntries(S.picks), city: S.city })); } catch (e) { /* storage blocked */ }
+}
+const savedCount = () => P.filter((p) => pick(p.id).s).length;
+const beenCount = () => P.filter((p) => pick(p.id).v).length;
+
+/* time, always Malaysia time */
+const WD = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
+let FMT = null;
+try { FMT = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kuala_Lumpur', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }); } catch (e) { FMT = null; }
+function nowMY() {
+  if (FMT) {
+    const o = {};
+    for (const x of FMT.formatToParts(new Date())) o[x.type] = x.value;
+    if (o.weekday in WD) return { d: WD[o.weekday], m: ((+o.hour) % 24) * 60 + (+o.minute) };
+  }
+  const t = new Date();
+  return { d: (t.getDay() + 6) % 7, m: t.getHours() * 60 + t.getMinutes() };
+}
+const at = () => S.when || nowMY();
+function fmtT(x) {
+  x = ((x % 1440) + 1440) % 1440;
+  let h = Math.floor(x / 60);
+  const mm = x % 60, ap = h < 12 ? 'AM' : 'PM';
+  h = h % 12 || 12;
+  return h + (mm ? ':' + String(mm).padStart(2, '0') : '') + ' ' + ap;
+}
+function openAt(p, d, m) {
+  if (!p.hours) return null;
+  for (const [a, b] of p.hours[d]) if (m >= a && m < b) return { until: b };
+  for (const [a, b] of p.hours[(d + 6) % 7]) if (b > 1440 && m < b - 1440) return { until: b - 1440 };
+  return false;
+}
+function nextOpen(p, d, m) {
+  for (let k = 0; k < 8; k++) {
+    const dd = (d + k) % 7;
+    for (const [a] of p.hours[dd]) if (k > 0 || a > m) return { k, dd, a };
+  }
+  return null;
+}
+function status(p, t) {
+  const o = openAt(p, t.d, t.m), rel = !S.when;
+  if (o === null) return { c: 'u', w: 'Hours not listed', r: '' };
+  if (o) return (o.until - t.m) <= 60 ? { c: 's', w: 'Closes soon', r: fmtT(o.until) } : { c: 'o', w: 'Open', r: 'Closes ' + fmtT(o.until) };
+  const n = nextOpen(p, t.d, t.m);
+  if (!n) return { c: 'c', w: 'Closed', r: '' };
+  return { c: 'c', w: 'Closed', r: 'Opens ' + (n.k === 0 ? '' : (rel && n.k === 1) ? 'tomorrow ' : DAYS[n.dd] + ' ') + fmtT(n.a) };
+}
+const stHTML = (st) => `<i class="dot ${st.c}"></i><b class="${st.c}">${esc(st.w)}</b>${st.r ? ' · ' + esc(st.r) : ''}`;
+function dist(a, b) {
+  const R = 6371000, r = Math.PI / 180;
+  const x = Math.sin((b[0] - a[0]) * r / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin((b[1] - a[1]) * r / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+const fmtD = (m) => (m < 950 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(m < 9500 ? 1 : 0) + ' km');
+
+/* links */
+const plainName = (p) => p.name.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+const dirURL = (p) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving&dir_action=navigate`;
+const gmURL = (p) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(plainName(p) + ', ' + p.street + ', ' + (p.postal ? p.postal + ' ' : '') + cityOf(p.city).name)}`;
+const wazeURL = (p) => `https://waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes`;
+const michURL = (p) => `https://guide.michelin.com/my/en/pulau-pinang/${p.region === 'SP' ? 'seberang-perai' : 'my-george-town'}/restaurant/${encodeURIComponent(p.slug)}`;
+const ext = 'target="_blank" rel="noopener"';
+
+/* Google Places, loaded live per card as it scrolls into view. Google's rules: photos, ratings and
+   reviews are shown live and never stored; only the place ID may be kept, so it is cached here. */
+const GKEY = '__GMAPS_KEY__';
+const G = new Map();
+const GPID_LS = 'penang-food-list-pid';
+let GPID = {};
+try { GPID = JSON.parse(localStorage.getItem(GPID_LS)) || {}; } catch (e) { GPID = {}; }
+let gOff = !GKEY || GKEY.indexOf('__') === 0, gReady = null;
+const gWant = new Set(), gFly = new Set();
+const GF = ['rating', 'userRatingCount', 'priceRange', 'priceLevel', 'primaryTypeDisplayName', 'photos', 'googleMapsURI'];
+const GF_MIN = ['rating', 'userRatingCount', 'photos', 'googleMapsURI'];
+const cssUrl = (u) => String(u).replace(/["'()\\\s]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
+const gmLink = (p, g) => (g && g.uri) || (GPID[p.id] ? gmURL(p) + '&query_place_id=' + encodeURIComponent(GPID[p.id]) : gmURL(p));
+function gGiveUp() {
+  gOff = true;
+  gWant.clear();
+  for (const id of byId.keys()) if (!G.has(id)) G.set(id, { st: 'err' });
+  listEl.querySelectorAll('.ph.ld').forEach((x) => { const c = x.closest('.card'); if (c) gPaint(c.dataset.id); });
+}
+window.gm_authFailure = gGiveUp;
+function gLib() {
+  if (gOff) return Promise.reject(new Error('Google is off'));
+  if (!gReady) {
+    gReady = new Promise((res, rej) => {
+      if (window.google && google.maps && google.maps.importLibrary) { res(); return; }
+      window.__gmReady = () => res();
+      const sc = document.createElement('script');
+      sc.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(GKEY) + '&v=weekly&loading=async&language=en&region=MY&callback=__gmReady';
+      sc.async = true;
+      sc.onerror = () => rej(new Error('Google Maps did not load'));
+      document.head.appendChild(sc);
+    }).then(() => google.maps.importLibrary('places'));
+    gReady.catch(gGiveUp);
+  }
+  return gReady;
+}
+function priceOf(pl) {
+  const r = pl.priceRange, num = (m) => (m && m.units != null && m.units !== '' ? Number(m.units) : null);
+  if (r && (r.startPrice || r.endPrice)) {
+    const cur = (r.startPrice || r.endPrice).currencyCode || 'MYR', sym = cur === 'MYR' ? 'RM ' : cur + ' ';
+    const a = num(r.startPrice), b = num(r.endPrice);
+    if (a !== null && b !== null) return sym + a + '–' + b;
+    if (a !== null) return sym + a + '+';
+  }
+  return { INEXPENSIVE: '$', MODERATE: '$$', EXPENSIVE: '$$$', VERY_EXPENSIVE: '$$$$' }[pl.priceLevel] || '';
+}
+async function gFetch(p) {
+  const { Place } = await gLib();
+  let pid = GPID[p.id];
+  if (!pid) {
+    const q = plainName(p) + ', ' + p.street + ', ' + (p.postal ? p.postal + ' ' : '') + cityOf(p.city).name + ', Malaysia';
+    const res = await Place.searchByText({ textQuery: q, fields: ['id'], locationBias: { center: { lat: p.lat, lng: p.lng }, radius: 400 }, maxResultCount: 1, language: 'en', region: 'my' });
+    const hit = res && res.places && res.places[0];
+    if (!hit) return { st: 'err' };
+    pid = hit.id;
+    GPID[p.id] = pid;
+    try { localStorage.setItem(GPID_LS, JSON.stringify(GPID)); } catch (e) { /* storage blocked */ }
+  }
+  const pl = new Place({ id: pid, requestedLanguage: 'en', requestedRegion: 'my' });
+  try { await pl.fetchFields({ fields: GF }); } catch (e) { await pl.fetchFields({ fields: GF_MIN }); }
+  const ph = (pl.photos || []).slice(0, 3).map((x, i) => {
+    const a = (x.authorAttributions || [])[0] || {};
+    return { u: x.getURI({ maxWidth: i ? 480 : 1000 }), by: a.displayName || '', byu: a.uri || '' };
+  });
+  return { st: 'ok', r: typeof pl.rating === 'number' ? pl.rating : null, n: pl.userRatingCount || 0, pr: priceOf(pl), ty: pl.primaryTypeDisplayName || '', uri: pl.googleMapsURI || '', ph };
+}
+function gQueue(id) {
+  if (gOff || G.has(id) || gWant.has(id) || gFly.has(id) || !byId.has(id)) return;
+  gWant.add(id);
+  gPump();
+}
+function gPump() {
+  while (gFly.size < 3 && gWant.size && !gOff) {
+    const id = gWant.values().next().value;
+    gWant.delete(id);
+    gFly.add(id);
+    gFetch(byId.get(id)).then((d) => G.set(id, d), () => G.set(id, { st: 'err' })).finally(() => { gFly.delete(id); gPaint(id); gPump(); });
+  }
+}
+const gIO = 'IntersectionObserver' in window
+  ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { gIO.unobserve(e.target); gQueue(e.target.dataset.id); } }, { rootMargin: '500px 0px' })
+  : null;
+function gWatch() {
+  if (gOff) return;
+  listEl.querySelectorAll('.card').forEach((c) => { if (!G.has(c.dataset.id)) { if (gIO) gIO.observe(c); else gQueue(c.dataset.id); } });
+}
+function gPaint(id) {
+  const p = byId.get(id);
+  if (!p) return;
+  const c = listEl.querySelector(`.card[data-id="${id}"]`);
+  if (c) c.outerHTML = cardHTML(p, at());
+  if (S.cur === id && !sheet.hidden) {
+    const h = sheet.querySelector('.hero');
+    if (h) h.outerHTML = heroHTML(p);
+    sheet.querySelectorAll('a[data-gm]').forEach((a) => { a.href = gmLink(p, G.get(id)); });
+    const r = sheet.querySelector('.dgr'), m = sheet.querySelector('.dbody > .meta');
+    if (r) r.innerHTML = grHTML(G.get(id));
+    if (m) m.innerHTML = smetaHTML(p, G.get(id));
+  }
+}
+function grHTML(g) {
+  if (g && g.st === 'ok' && g.r !== null) {
+    const pct = Math.max(0, Math.min(100, g.r * 20)).toFixed(1);
+    return `<b>${g.r.toFixed(1)}</b><span class="stars" aria-label="${g.r.toFixed(1)} out of 5 stars"><i style="width:${pct}%"></i></span><span class="rv">${g.n ? g.n.toLocaleString('en') + (g.n === 1 ? ' Google review' : ' Google reviews') : 'Google rating'}</span>`;
+  }
+  return gOff || g ? '' : '<span class="skl"></span>';
+}
+function clHTML(p, g, t) {
+  const ok = g && g.st === 'ok', st = status(p, t);
+  return [esc(ok && g.pr ? g.pr : priceTxt(p.price)), esc(ok && g.ty ? g.ty : p.cu), `<b class="${st.c}">${esc(st.w)}</b>${st.r ? ' · ' + esc(st.r) : ''}`].filter(Boolean).join(' · ');
+}
+function phHTML(p, g, k) {
+  const D = DIST[p.d], link = gmLink(p, g);
+  const bd = D ? `<span class="bd">${glyph(p.d)}${esc(p.d === 's' ? 'MICHELIN Selected' : D.s)}</span>` : '';
+  const sv = `<button type="button" class="sv" data-save="${p.id}" aria-pressed="${k.s}" aria-label="${k.s ? 'Remove ' + esc(p.name) + ' from saved' : 'Save ' + esc(p.name)}">${ic(k.s ? 'heart' : 'heartO')}</button>`;
+  if (g && g.st === 'ok' && g.ph.length) {
+    const ph = g.ph, f = ph[0];
+    return `<div class="ph n${ph.length}"><a class="p b" href="${esc(link)}" ${ext} style="background-image:url('${esc(cssUrl(f.u))}')" aria-label="Photos of ${esc(p.name)} on Google Maps"></a>`
+      + ph.slice(1).map((x, i) => `<a class="p" href="${esc(link)}" ${ext} style="background-image:url('${esc(cssUrl(x.u))}')" aria-label="More photos on Google Maps">${i === ph.length - 2 ? `<span class="more">${ic('pics')}Photos</span>` : ''}</a>`).join('')
+      + `<a class="by" href="${esc(f.byu || link)}" ${ext}>Google Maps${f.by ? ' · Photo: ' + esc(f.by) : ''}</a>${bd}${sv}</div>`;
+  }
+  if (gOff || g) return `<div class="ph ill"><a class="p b" href="${esc(link)}" ${ext} aria-label="Photos and reviews of ${esc(p.name)} on Google Maps">${ill(p.kind)}</a>${bd}${sv}</div>`;
+  return `<div class="ph ld"><span class="p b"></span><span class="p"></span><span class="p"></span>${bd}${sv}</div>`;
+}
+function smetaHTML(p, g) {
+  const ok = g && g.st === 'ok';
+  return [esc(ok && g.ty ? g.ty : p.cu), esc(ok && g.pr ? g.pr : priceTxt(p.price)), esc(p.area)].filter(Boolean).join(' · ');
+}
+function heroHTML(p) {
+  const g = G.get(p.id), f = g && g.st === 'ok' && g.ph.length ? g.ph[0] : null, link = gmLink(p, g);
+  return `<div class="hero${f ? ' pf' : ''}"${f ? ` style="background-image:url('${esc(cssUrl(f.u))}')"` : ''}>${f ? '' : ill(p.kind)}<button type="button" class="round" id="dBack" aria-label="Back to the list">${ic('back')}</button>`
+    + (f ? `<a class="hby" href="${esc(f.byu || link)}" ${ext}>Google Maps${f.by ? ' · Photo: ' + esc(f.by) : ''}</a>` : '')
+    + `<a class="photos" data-gm href="${esc(link)}" ${ext}>${ic('cam')}Photos and reviews</a></div>`;
+}
+
+/* categories of a city: guide groups first, then new places, then dishes; only those with places */
+function catsFor(city) {
+  const ps = P.filter((p) => p.city === city);
+  const out = [{ id: 'all', s: 'All places', l: 'All places', n: ps.length }];
+  for (const d of ['1', 'b', 's']) { const n = ps.filter((p) => p.d === d).length; if (n) out.push({ id: d, s: DIST[d].s, l: DIST[d].l, n, g: DIST[d].i }); }
+  const nn = ps.filter((p) => p.isNew).length;
+  if (nn) out.push({ id: 'new', s: 'New in 2027', l: 'New in 2027', n: nn, g: 'spark' });
+  for (const c of DISH) { const n = ps.filter((p) => p.tags.includes(c.id)).length; if (n) out.push({ id: c.id, s: c.l, l: c.l, n, k: c.k, t: c.t, dish: true }); }
+  return out;
+}
+const catOf = (city, id) => catsFor(city).find((c) => c.id === id) || null;
+const CDESC = { '1': 'High quality cooking', b: 'Good food at moderate prices', s: 'Recommended by the guide', new: 'New to the guide this year' };
+const SLUG = { '1': 'star', b: 'bib', s: 'selected' };
+const slugOf = (id) => SLUG[id] || id;
+const catFrom = (s) => Object.keys(SLUG).find((k) => SLUG[k] === s) || s;
+const inCat = (p, c) => c === 'all' || (c === 'new' ? p.isNew : (p.d === c || p.tags.includes(c)));
+
+/* rendering */
+const listEl = $('#list'), sheet = $('#sheet'), scrim = $('#scrim'), drawer = $('#drawer'), dscrim = $('#dscrim'), tsheet = $('#tsheet'), tscrim = $('#tscrim'), menuBtn = $('#menuBtn');
+const priceTxt = (n) => (n ? '$'.repeat(Math.max(1, Math.min(4, n))) : '');
+function metaHTML(p) {
+  const D = DIST[p.d];
+  return (D ? glyph(p.d, 'g') : '') + [D ? `<span class="dn">${D.s}</span>` : '', esc(p.cu), priceTxt(p.price)].filter(Boolean).join(' · ');
+}
+function cardHTML(p, t) {
+  const k = pick(p.id), g = G.get(p.id);
+  const tags = (p.isNew ? '<span class="tag new">New in 2027</span>' : '') + (k.v ? `<span class="tag ok">${ic('chk')}Been here</span>` : '');
+  return `<article class="card" data-id="${p.id}">`
+    + `<a class="info" href="#p${p.id}"><h3>${esc(p.name)}</h3><p class="gr">${grHTML(g)}</p><p class="cl">${clHTML(p, g, t)}</p></a>`
+    + phHTML(p, g, k)
+    + `<p class="addr">${esc(p.addr)}</p>${tags ? `<p class="tags">${tags}</p>` : ''}`
+    + `<div class="acts"><a class="btn pri" data-gm href="${esc(gmLink(p, g))}" ${ext}>${ic('place')}Google Maps</a><a class="btn" href="${esc(wazeURL(p))}" ${ext}>${ic('car')}Waze</a></div>`
+    + `</article>`;
+}
+function vis() {
+  const t = at(), words = norm(S.q).split(/\s+/).filter(Boolean), inCity = S.view === 'city' || S.view === 'cat';
+  return P.filter((p) => (S.view === 'saved' ? pick(p.id).s : S.view === 'been' ? pick(p.id).v : S.view === 'home' || (p.city === S.city && (S.view === 'city' || inCat(p, S.cat))))
+    && (!inCity || !S.area || p.area === S.area)
+    && (!S.open || openAt(p, t.d, t.m))
+    && words.every((w) => p.key.includes(w)));
+}
+function groups(v) {
+  const byName = (a, b) => a.name.localeCompare(b.name);
+  if (S.view === 'cat' && S.cat !== 'all') return [{ t: '', g: v.slice().sort(byName) }];
+  if (S.view !== 'city' && S.view !== 'cat') {
+    return CITIES.map((c) => ({ t: c.name, i: 'placeO', g: v.filter((p) => p.city === c.id).sort(byName) })).filter((x) => x.g.length);
+  }
+  const out = [];
+  for (const d of ['1', 'b', 's']) { const g = v.filter((p) => p.d === d); if (g.length) out.push({ t: DIST[d].l, d, g }); }
+  const rest = v.filter((p) => !p.d);
+  for (const c of DISH) { const g = rest.filter((p) => p.tags[0] === c.id); if (g.length) out.push({ t: c.l, i: 'fork', g }); }
+  const other = rest.filter((p) => !DISH.some((c) => c.id === p.tags[0]));
+  if (other.length) out.push({ t: 'More places', i: 'placeO', g: other });
+  out.forEach((x) => x.g.sort(byName));
+  return out;
+}
+function secHTML(x) {
+  if (!x.t) return '';
+  const g = x.d ? glyph(x.d, 'g') : ic(x.i, 'g m');
+  return `<h2 class="sec">${g}<span>${esc(x.t)}</span><span class="n">${x.g.length}</span></h2>`;
+}
+const hasPlaces = (city) => P.some((p) => p.city === city);
+function renderList() {
+  if (!S.q && (S.view === 'home' || (S.view === 'city' && hasPlaces(S.city)))) { listEl.innerHTML = ''; return; }
+  const t = at(), v = vis();
+  if (!v.length) {
+    const C = cityOf(S.city);
+    const none = (S.view === 'city' || S.view === 'cat') && !hasPlaces(S.city);
+    let h, m, b = '';
+    if (none) { h = `No ${esc(C.name)} places yet`; m = `Your ${esc(C.name)} food stops will appear here, with the same Google Maps and Waze buttons.`; }
+    else if (S.view === 'saved' && !S.q && !S.open) { h = 'Nothing saved yet'; m = 'Tap the heart on any place to keep it here.'; }
+    else if (S.view === 'been' && !S.q && !S.open) { h = 'No places marked yet'; m = 'Open a place and tap “Mark as been here”.'; }
+    else { h = 'No places match'; m = S.open ? 'Nothing is open at this time with these filters.' : 'Try another word or category.'; b = '<button type="button" id="clr">Clear filters</button>'; }
+    listEl.innerHTML = `<div class="empty"><span class="ei">${ill(none ? 'bowl' : 'cup')}</span><h2>${h}</h2><p>${m}</p>${b}</div>`;
+    return;
+  }
+  listEl.innerHTML = groups(v).map((x) => `<section>${secHTML(x)}${x.g.map((p) => cardHTML(p, t)).join('')}</section>`).join('');
+  gWatch();
+}
+const placesTxt = (n) => n + (n === 1 ? ' place' : ' places');
+function renderHead() {
+  const C = cityOf(S.city), sv = $('#svBtn'), cr = $('#crumb'), home = S.view === 'home', h1 = $('#hTitle');
+  $('#hEye').hidden = !home;
+  cr.hidden = home;
+  let title;
+  if (home) {
+    title = 'Where to eat';
+    $('#hSub').textContent = CITIES.length + ' destinations · ' + placesTxt(P.length);
+    $('#q').placeholder = 'Search all places';
+  } else if (S.view === 'city') {
+    title = C.name;
+    $('#hSub').textContent = C.sub(P.filter((p) => p.city === C.id).length);
+    $('#q').placeholder = 'Search ' + C.name;
+  } else if (S.view === 'cat') {
+    const c = catOf(S.city, S.cat) || { l: 'All places', s: 'All places', n: 0 };
+    title = c.l;
+    $('#hSub').textContent = placesTxt(c.n) + ' in ' + C.name + (CDESC[S.cat] ? ' · ' + CDESC[S.cat] : '');
+    $('#q').placeholder = 'Search ' + (S.cat === 'all' ? C.name : c.s);
+  } else {
+    const n = S.view === 'saved' ? savedCount() : beenCount();
+    title = S.view === 'saved' ? 'Saved places' : 'Places I’ve been';
+    $('#hSub').textContent = placesTxt(n) + ' in all destinations';
+    $('#q').placeholder = S.view === 'saved' ? 'Search saved places' : 'Search places I’ve been';
+  }
+  h1.textContent = title;
+  h1.classList.toggle('lg', title.length > 12);
+  const back = S.view === 'city' ? { v: 'home' } : S.view === 'cat' ? { v: 'city', c: S.city } : S.prev, bh = viewHash(back.v, back.c, back.k);
+  cr.setAttribute('href', bh || '#');
+  cr.dataset.go = bh;
+  $('#crumbL').textContent = back.v === 'cat' ? ((catOf(back.c, back.k) || {}).l || cityOf(back.c).name) : back.v === 'city' ? cityOf(back.c).name : 'All destinations';
+  sv.setAttribute('aria-pressed', S.view === 'saved');
+  sv.setAttribute('aria-label', S.view === 'saved' ? 'Close saved places' : 'Show saved places');
+  sv.innerHTML = ic(S.view === 'saved' ? 'heart' : 'heartO');
+}
+function renderCity() {
+  const el = $('#city'), show = S.view === 'city' && !S.q && hasPlaces(S.city);
+  el.hidden = !show;
+  if (!show) { el.innerHTML = ''; return; }
+  const cs = catsFor(S.city);
+  const tile = (c) => `<a class="ct" href="#${S.city}-${slugOf(c.id)}"><span class="cc">${c.g ? ic(c.g, 'gl') : c.t ? `<svg viewBox="0 0 96 96" aria-hidden="true"><use href="#${c.t}"/></svg>` : ill(c.k)}</span><span class="cl">${esc(c.s)}</span><span class="cn">${placesTxt(c.n)}</span></a>`;
+  const grp = (t, xs) => (xs.length ? `<div class="cgrp"><h2>${esc(t)}</h2><div class="cgrid">${xs.map(tile).join('')}</div></div>` : '');
+  el.innerHTML = grp('MICHELIN Guide 2027', cs.filter((c) => c.g)) + grp('Famous dishes', cs.filter((c) => c.dish))
+    + `<div class="lists"><a class="lrow" href="#${S.city}-all"><span class="c">${ic('list')}</span>All places<span class="n">${cs[0].n}</span>${ic('chev')}</a></div>`;
+}
+function renderFilters() {
+  const C = cityOf(S.city), inCity = S.view === 'city' || S.view === 'cat';
+  $('#filters').hidden = ((S.view === 'home' || S.view === 'city') && !S.q) || (inCity && !hasPlaces(C.id));
+  $('#fOpen').setAttribute('aria-pressed', S.open);
+  $('#fOpen .l').textContent = S.when ? 'Open' : 'Open now';
+  $('#fTime').setAttribute('aria-pressed', !!S.when);
+  $('#fTime .l').textContent = S.when ? DAYS[S.when.d] + ' · ' + fmtT(S.when.m) : 'Pick a time';
+  const cnt = {};
+  P.forEach((p) => { if (p.city === C.id && (S.view !== 'cat' || inCat(p, S.cat))) cnt[p.area] = (cnt[p.area] || 0) + 1; });
+  const areas = C.order.filter((a) => cnt[a]);
+  if (S.area && !areas.includes(S.area)) S.area = '';
+  $('#areaW').hidden = !inCity || areas.length < 2;
+  $('#fArea').innerHTML = '<option value="">All areas</option>' + areas.map((a) => `<option value="${esc(a)}">${esc(a)} (${cnt[a]})</option>`).join('');
+  $('#fArea').value = S.area;
+  $('#areaW').classList.toggle('on', !!S.area);
+}
+const countTxt = (C) => { const n = P.filter((p) => p.city === C.id).length; return n ? placesTxt(n) : 'Coming soon'; };
+const tileHTML = (C, cls, lazy) => `<a class="${cls}" href="#${C.id}" data-city="${C.id}">`
+  + (C.img ? `<img src="${esc(C.img)}" alt="" width="960" height="960" decoding="async"${lazy ? ' loading="lazy"' : ''}>` : '')
+  + `<span class="cap"><b>${esc(C.name)}</b><small>${esc(countTxt(C))}</small></span></a>`;
+function buildTiles() {
+  $('#dests').innerHTML = CITIES.map((C) => tileHTML(C, 'dest', false)).join('');
+  $('#dCities').innerHTML = CITIES.map((C) => tileHTML(C, 'mt', true)).join('');
+  $('#dSub').textContent = CITIES.map((c) => c.name).join(' · ');
+}
+const setCur = (el, on) => { if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current'); };
+function renderDrawer() {
+  for (const a of drawer.querySelectorAll('.mt')) setCur(a, (S.view === 'city' || S.view === 'cat') && a.dataset.city === S.city);
+  for (const b of drawer.querySelectorAll('[data-view]')) setCur(b, S.view === b.dataset.view);
+  $('#dSaved').textContent = savedCount();
+  $('#dBeenN').textContent = beenCount();
+}
+function renderHome() {
+  const show = S.view === 'home' && !S.q;
+  $('#home').hidden = !show;
+  if (!show) return;
+  $('#lSaved').textContent = savedCount();
+  $('#lBeen').textContent = beenCount();
+}
+function renderPage() {
+  renderHead(); renderFilters(); renderHome(); renderCity(); renderList();
+  $('#fHome').hidden = S.view !== 'home';
+  $('#fCity').hidden = S.view === 'home';
+}
+function toTop() {
+  const y = $('.head').offsetTop - $('#bar').offsetHeight;
+  if (window.scrollY > y) window.scrollTo(0, Math.max(0, y));
+}
+function refreshStatuses() {
+  const t = at();
+  for (const c of listEl.querySelectorAll('.card')) {
+    const p = byId.get(c.dataset.id), el = c.querySelector('.st');
+    if (p && el) el.innerHTML = stHTML(status(p, t));
+  }
+  if (S.cur) for (const el of sheet.querySelectorAll('.dst')) el.innerHTML = stHTML(status(byId.get(S.cur), t));
+}
+
+/* overlays: side menu, time panel, place page */
+let usedKeys = false;
+document.addEventListener('keydown', () => { usedKeys = true; }, true);
+document.addEventListener('pointerdown', () => { usedKeys = false; }, true);
+const isOpen = (el) => el.classList.contains('open');
+function syncLock() { document.body.classList.toggle('lock', !!S.cur || isOpen(drawer) || isOpen(tsheet)); }
+function openDrawer() {
+  renderDrawer();
+  drawer.classList.add('open');
+  dscrim.classList.add('on');
+  menuBtn.setAttribute('aria-expanded', 'true');
+  syncLock();
+  drawer.focus({ preventScroll: true });
+}
+function closeDrawer() {
+  if (!isOpen(drawer)) return;
+  drawer.classList.remove('open');
+  dscrim.classList.remove('on');
+  menuBtn.setAttribute('aria-expanded', 'false');
+  syncLock();
+  if (usedKeys) menuBtn.focus({ preventScroll: true });
+}
+let tDay = 0;
+function renderDays() {
+  const today = nowMY().d;
+  $('#tDays').innerHTML = DAYS.map((d, i) => `<button type="button" class="day" data-day="${i}" aria-pressed="${i === tDay}" aria-label="${FULLDAYS[i]}${i === today ? ', today' : ''}">${d}${i === today ? '<i></i>' : ''}</button>`).join('');
+}
+function openTime() {
+  const t = at();
+  tDay = t.d;
+  renderDays();
+  $('#tTime').value = String(Math.min(1410, Math.round(t.m / 30) * 30));
+  tsheet.classList.add('open');
+  tscrim.classList.add('on');
+  syncLock();
+  tsheet.focus({ preventScroll: true });
+}
+function closeTime() {
+  if (!isOpen(tsheet)) return;
+  tsheet.classList.remove('open');
+  tscrim.classList.remove('on');
+  syncLock();
+  if (usedKeys) $('#fTime').focus({ preventScroll: true });
+}
+function sheetHTML(p) {
+  const t = at(), k = pick(p.id), D = DIST[p.d];
+  const tel = (p.tel || '').replace(/[^\d+]/g, '');
+  const full = `${p.street}${p.postal ? ', ' + p.postal : ''} ${cityOf(p.city).name}`;
+  const hrs = p.hours
+    ? `<table class="hrs"><tbody>${DAYS.map((dn, i) => `<tr${i === t.d ? ' class="today"' : ''}><td>${dn}</td><td>${p.hours[i].length ? p.hours[i].map(([a, b]) => fmtT(a) + ' – ' + fmtT(b)).join('<br>') : 'Closed'}</td></tr>`).join('')}</tbody></table>`
+    : '<p class="hint">Opening hours aren’t listed for this place. Check Google Maps before you go.</p>';
+  const near = P.filter((q) => q !== p && q.city === p.city).map((q) => [q, dist([p.lat, p.lng], [q.lat, q.lng])]).sort((a, b) => a[1] - b[1]).slice(0, 4);
+  const tags = (p.isNew ? '<span class="tag new">New in 2027</span>' : '') + (p.award ? `<span class="tag">${esc(p.award)}</span>` : '') + p.tags.map((g) => `<span class="tag">${esc(dishLabel(g))}</span>`).join('');
+  return heroHTML(p)
+    + `<div class="dbody"><h2 id="dName">${esc(p.name)}</h2><p class="gr dgr">${grHTML(G.get(p.id))}</p>`
+    + (D ? `<p class="dd">${glyph(p.d, 'g')}${esc(D.l)}</p>` : '')
+    + `<p class="meta">${smetaHTML(p, G.get(p.id))}</p>`
+    + `<p class="st dst">${stHTML(status(p, t))}</p>`
+    + (tags ? `<p class="tags">${tags}</p>` : '')
+    + `<div class="rbtns"><a class="rb pri" data-gm href="${esc(gmLink(p, G.get(p.id)))}" ${ext}><span class="c">${ic('place')}</span>Google Maps</a>`
+    + `<a class="rb" href="${esc(wazeURL(p))}" ${ext}><span class="c">${ic('car')}</span>Waze</a>`
+    + (tel ? `<a class="rb" href="tel:${esc(tel)}"><span class="c">${ic('phone')}</span>Call</a>` : `<span class="rb off"><span class="c">${ic('phone')}</span>No phone</span>`)
+    + `<button type="button" class="rb" id="dSave" aria-pressed="${k.s}"><span class="c">${ic(k.s ? 'heart' : 'heartO')}</span><span class="l">${k.s ? 'Saved' : 'Save'}</span></button>`
+    + `</div><div class="rows">`
+    + `<div class="row">${ic('placeO')}<p class="sel" id="dAddr">${esc(full)}</p><button type="button" class="cp" id="dCopy">Copy</button></div>`
+    + `<div class="row">${ic('clock')}<div><p class="dst">${stHTML(status(p, t))}</p>${hrs}</div></div>`
+    + (tel ? `<div class="row">${ic('phoneO')}<p class="sel"><a href="tel:${esc(tel)}">${esc(p.tel)}</a></p></div>` : '')
+    + `<div class="row">${ic('fork')}<p>${p.resv ? 'Takes reservations' : 'Doesn’t take reservations'}</p></div>`
+    + (p.d && p.slug ? `<a class="row" href="${esc(michURL(p))}" ${ext}>${ic('book')}<p>MICHELIN Guide page</p>${ic('ext')}</a>` : '')
+    + `</div>`
+    + `<div class="blk"><h3><label for="dNote">My note</label></h3><textarea id="dNote" maxlength="2000" placeholder="What to order, where to park, who to bring">${esc(k.n)}</textarea><p class="hint" id="dNoteS"></p></div>`
+    + `<button type="button" class="wide" id="dBeen" aria-pressed="${k.v}">${ic(k.v ? 'chk' : 'chkO')}<span class="l">${k.v ? 'Been here' : 'Mark as been here'}</span></button>`
+    + (near.length ? `<div class="blk"><h3>Nearby <small>straight-line distance</small></h3><ul class="near">${near.map(([q, m]) => `<li><a href="#p${q.id}" data-near="${q.id}"><span><span class="nm">${esc(q.name)}</span><small>${metaHTML(q)}</small></span><em>${fmtD(m)}</em><span class="pic">${ill(q.kind)}</span></a></li>`).join('')}</ul></div>` : '')
+    + `</div>`;
+}
+function openSheet(p) {
+  flushNote();
+  closeDrawer();
+  closeTime();
+  S.cur = p.id;
+  sheet.innerHTML = sheetHTML(p);
+  gQueue(p.id);
+  sheet.hidden = false;
+  scrim.classList.add('on');
+  syncLock();
+  sheet.scrollTop = 0;
+  sheet.classList.remove('in');
+  void sheet.offsetWidth;
+  sheet.classList.add('in');
+  sheet.focus({ preventScroll: true });
+}
+function hideSheet() {
+  if (S.cur === null) return;
+  flushNote();
+  const id = S.cur;
+  S.cur = null;
+  sheet.hidden = true;
+  scrim.classList.remove('on');
+  sheet.innerHTML = '';
+  syncLock();
+  const c = listEl.querySelector(`[data-id="${id}"] .info`);
+  if (c && usedKeys) c.focus({ preventScroll: true });
+}
+function closeSheet() {
+  if (S.pushed) { S.pushed = false; history.back(); return; }
+  const h = viewHash();
+  try { location.replace(h || '#'); } catch (e) { location.hash = h; }
+}
+
+/* pages: home, a destination, saved, been; the address bar keeps the page so Back works */
+const viewHash = (v = S.view, c = S.city, k = S.cat) => (v === 'home' ? '' : v === 'city' ? '#' + c : v === 'cat' ? '#' + c + '-' + slugOf(k) : '#' + v);
+function go(h) { if ((location.hash || '') !== (h || '')) location.hash = h; }
+function setView(v, city, cat) {
+  const place = v === 'city' || v === 'cat';
+  if (v === S.view && (!place || (city === S.city && (v !== 'cat' || cat === S.cat)))) return;
+  if ((v === 'saved' || v === 'been') && (S.view === 'home' || S.view === 'city' || S.view === 'cat')) S.prev = { v: S.view, c: S.city, k: S.cat };
+  if (place) {
+    if (city !== S.city) S.area = '';
+    S.city = city;
+    S.cat = v === 'cat' ? cat : 'all';
+    saveLocal();
+  }
+  S.view = v;
+  S.q = '';
+  $('#q').value = '';
+  $('#qx').hidden = true;
+  renderPage();
+  window.scrollTo(0, 0);
+}
+function route() {
+  const h = location.hash.replace(/^#/, '');
+  const m = /^p(\w+)$/.exec(h);
+  const p = m && byId.get(m[1]);
+  if (p) { openSheet(p); return; }
+  S.pushed = false;
+  hideSheet();
+  const i = h.indexOf('-'), c = i > 0 ? h.slice(0, i) : h;
+  if (CITIES.some((x) => x.id === c)) {
+    const k = i > 0 ? catFrom(h.slice(i + 1)) : '';
+    if (k && (catOf(c, k) || {}).n) setView('cat', c, k); else setView('city', c);
+  } else if (h === 'saved' || h === 'been') setView(h);
+  else setView('home');
+}
+function refreshSheetMarks() {
+  if (!S.cur) return;
+  const k = pick(S.cur);
+  const b = $('#dSave');
+  if (b) { b.setAttribute('aria-pressed', k.s); b.querySelector('.c').innerHTML = ic(k.s ? 'heart' : 'heartO'); b.querySelector('.l').textContent = k.s ? 'Saved' : 'Save'; }
+  const v = $('#dBeen');
+  if (v) { v.setAttribute('aria-pressed', k.v); v.innerHTML = ic(k.v ? 'chk' : 'chkO') + `<span class="l">${k.v ? 'Been here' : 'Mark as been here'}</span>`; }
+  const n = $('#dNote');
+  if (n && document.activeElement !== n && !noteTimer && n.value !== k.n) n.value = k.n;
+}
+
+/* changes to picks */
+let DB = null;
+const wq = new Map();
+function qWrite(id) {
+  if (!DB) return;
+  const run = () => { const k = pick(id); return DB.doc('picks/' + id).set({ s: k.s, v: k.v, n: k.n, t: Date.now() }).catch(() => {}); };
+  wq.set(id, (wq.get(id) || Promise.resolve()).then(run));
+}
+function setPick(id, patch) {
+  S.picks.set(id, cleanPick({ ...pick(id), ...patch }));
+  saveLocal();
+  qWrite(id);
+}
+function afterPick(id) {
+  if (S.view === 'saved' || S.view === 'been') { renderHead(); renderList(); }
+  else {
+    const c = listEl.querySelector(`[data-id="${id}"]`);
+    if (c) { c.outerHTML = cardHTML(byId.get(id), at()); gWatch(); }
+    if (S.view === 'home') renderHome();
+  }
+  if (isOpen(drawer)) renderDrawer();
+  if (S.cur === id) refreshSheetMarks();
+}
+function toggle(id, key) {
+  const was = pick(id)[key];
+  setPick(id, { [key]: !was });
+  if (key === 's') toast(was ? 'Removed from saved' : 'Saved. Tap the heart at the top to see them.');
+  else toast(was ? 'Unmarked' : 'Marked as been here');
+  afterPick(id);
+}
+let noteTimer = 0, noteFn = null;
+function flushNote() {
+  if (noteTimer) { clearTimeout(noteTimer); noteTimer = 0; if (noteFn) noteFn(); }
+  noteFn = null;
+}
+let tt = 0;
+function toast(m) {
+  const el = $('#toast');
+  el.textContent = m;
+  el.classList.add('on');
+  clearTimeout(tt);
+  tt = setTimeout(() => el.classList.remove('on'), 2600);
+}
+
+/* the page's own store, so saved places and notes survive and follow the owner */
+async function initDB() {
+  try {
+    if (!window.claude || typeof window.claude.use !== 'function') return;
+    const db = await window.claude.use('db');
+    if (!db) return;
+    DB = db;
+    db.collection('picks').onSnapshot((snap) => {
+      const cached = !!(snap.metadata && snap.metadata.fromCache);
+      if (cached && snap.empty) return;
+      const next = new Map();
+      snap.docs.forEach((d) => { if (byId.has(d.id)) next.set(d.id, cleanPick(d.data() || {})); });
+      const changed = [];
+      for (const id of new Set([...next.keys(), ...S.picks.keys()])) {
+        if (!next.has(id)) { if (!cached) qWrite(id); continue; }
+        if (S.cur === id && noteTimer) continue;
+        const a = pick(id), b = next.get(id);
+        if (a.s !== b.s || a.v !== b.v || a.n !== b.n) { S.picks.set(id, b); changed.push(id); }
+      }
+      if (!changed.length) return;
+      saveLocal();
+      changed.forEach(afterPick);
+    }, () => {});
+  } catch (e) { DB = null; }
+}
+
+/* events */
+menuBtn.addEventListener('click', openDrawer);
+$('#dClose').addEventListener('click', closeDrawer);
+dscrim.addEventListener('click', closeDrawer);
+drawer.addEventListener('click', (e) => { if (e.target.closest('a')) closeDrawer(); });
+$('#crumb').addEventListener('click', (e) => { e.preventDefault(); go(e.currentTarget.dataset.go || ''); });
+document.addEventListener('error', (e) => { const t = e.target; if (t && t.tagName === 'IMG' && t.closest('.dest,.mt')) t.remove(); }, true);
+$('#svBtn').addEventListener('click', () => go(S.view === 'saved' ? viewHash(S.prev.v, S.prev.c, S.prev.k) : '#saved'));
+const onQuery = () => { $('#qx').hidden = !S.q; if (S.view === 'home' || S.view === 'city') { renderFilters(); renderHome(); renderCity(); } renderList(); };
+$('#q').addEventListener('input', (e) => { S.q = e.target.value; onQuery(); });
+$('#q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); toTop(); } });
+$('#qx').addEventListener('click', () => { S.q = ''; $('#q').value = ''; onQuery(); $('#q').focus(); });
+$('#fOpen').addEventListener('click', () => { S.open = !S.open; renderFilters(); renderList(); });
+$('#fTime').addEventListener('click', openTime);
+$('#fArea').addEventListener('change', (e) => { S.area = e.target.value; renderFilters(); renderList(); toTop(); });
+$('#tDays').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-day]');
+  if (!b) return;
+  tDay = +b.dataset.day;
+  for (const x of $('#tDays').children) x.setAttribute('aria-pressed', x === b);
+});
+$('#tApply').addEventListener('click', () => {
+  S.when = { d: tDay, m: +$('#tTime').value };
+  S.open = true;
+  closeTime();
+  renderFilters();
+  renderList();
+  toTop();
+});
+$('#tNow').addEventListener('click', () => { S.when = null; closeTime(); renderFilters(); renderList(); });
+tscrim.addEventListener('click', closeTime);
+listEl.addEventListener('click', (e) => {
+  const sv = e.target.closest('[data-save]');
+  if (sv) { toggle(sv.dataset.save, 's'); return; }
+  if (e.target.closest('#clr')) {
+    S.q = ''; S.open = false; S.area = ''; S.when = null;
+    $('#q').value = ''; $('#qx').hidden = true;
+    renderPage();
+    return;
+  }
+  if (e.target.closest('a.info')) S.pushed = true;
+});
+sheet.addEventListener('click', (e) => {
+  if (e.target.closest('#dBack')) { closeSheet(); return; }
+  if (e.target.closest('#dSave')) { toggle(S.cur, 's'); return; }
+  if (e.target.closest('#dBeen')) { toggle(S.cur, 'v'); return; }
+  if (e.target.closest('#dCopy')) {
+    const txt = $('#dAddr').textContent;
+    try {
+      navigator.clipboard.writeText(txt).then(() => toast('Address copied'), () => toast('Copy is blocked here. Press and hold the address to copy it.'));
+    } catch (err) { toast('Copy is blocked here. Press and hold the address to copy it.'); }
+    return;
+  }
+  const nr = e.target.closest('[data-near]');
+  if (nr) {
+    e.preventDefault();
+    try { location.replace('#p' + nr.dataset.near); } catch (err) { location.hash = 'p' + nr.dataset.near; }
+  }
+});
+sheet.addEventListener('input', (e) => {
+  if (e.target.id !== 'dNote') return;
+  const id = S.cur, val = e.target.value.slice(0, 2000);
+  const s = $('#dNoteS');
+  if (s) s.textContent = 'Saving…';
+  clearTimeout(noteTimer);
+  noteFn = () => { setPick(id, { n: val }); const h = $('#dNoteS'); if (h && S.cur === id) h.textContent = 'Saved'; };
+  noteTimer = setTimeout(() => { noteTimer = 0; const f = noteFn; noteFn = null; if (f) f(); }, 700);
+});
+scrim.addEventListener('click', closeSheet);
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (isOpen(tsheet)) closeTime(); else if (S.cur) closeSheet(); else closeDrawer();
+});
+window.addEventListener('hashchange', route);
+window.addEventListener('scroll', () => { $('#bar').classList.toggle('sh', window.scrollY > 4); }, { passive: true });
+
+/* the time list, every half hour */
+{
+  let o = '';
+  for (let m = 0; m < 1440; m += 30) o += `<option value="${m}">${fmtT(m)}</option>`;
+  $('#tTime').innerHTML = o;
+}
+
+/* sticky section titles sit under the top bar */
+const barObs = new ResizeObserver(() => document.documentElement.style.setProperty('--barH', $('#bar').offsetHeight + 'px'));
+barObs.observe($('#bar'));
+
+function tick() { if (S.when) return; if (S.open) renderList(); else refreshStatuses(); }
+setInterval(tick, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+buildTiles();
+{
+  const m0 = /^#p(\w+)$/.exec(location.hash), p0 = m0 && byId.get(m0[1]);
+  if (p0) { S.view = 'city'; S.city = p0.city; }
+}
+renderPage();
+route();
+initDB();
+}
+</script>
+</body>
+</html>
