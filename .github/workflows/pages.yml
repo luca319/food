@@ -1,0 +1,58 @@
+# Publishes site/ to GitHub Pages. The Google Maps key is kept in the repository secret
+# GMAPS_KEY and is written into the page only at deploy time, so it never sits in the code.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Prepare the page and add the Google Maps key
+        env:
+          GMAPS_KEY: ${{ secrets.GMAPS_KEY }}
+        run: |
+          rm -rf _site && cp -r site _site
+          # photos are stored as base64 text (name.jpg.b64) so they can be added in the web editor
+          find _site -name '*.b64' | while read -r f; do base64 -d "$f" > "${f%.b64}"; rm "$f"; done
+          python3 - <<'PY'
+          import os, pathlib, re, sys
+          key = os.environ.get('GMAPS_KEY', '').strip()
+          page = pathlib.Path('_site/index.html')
+          html = page.read_text(encoding='utf-8')
+          if not key:
+              print('::warning::The GMAPS_KEY secret is not set, so the page shows drawings instead of Google photos.')
+          elif not re.fullmatch(r'[A-Za-z0-9_-]{20,80}', key):
+              sys.exit('::error::GMAPS_KEY does not look like a Google API key. Paste only the key itself.')
+          else:
+              assert html.count("'__GMAPS_KEY__'") == 1
+              page.write_text(html.replace("'__GMAPS_KEY__'", "'" + key + "'"), encoding='utf-8')
+              print('Google Maps key added.')
+          PY
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
