@@ -348,6 +348,22 @@ textarea::placeholder{color:var(--mut)}
 --gmp-mat-color-neutral-container:#f4f4f4;--gmp-mat-color-on-neutral-container:#6f6f6f;
 --gmp-popular-times-bar-color:#e6e1da;--gmp-popular-times-bar-current-hour-color:#111;--gmp-popular-times-bar-current-hour-live-color:#c0122c}
 .gwrap+.ilist{margin-top:14px}
+.card{position:relative}
+.card .info{padding-right:52px}
+.card>.sv{position:absolute;right:0;top:15px;z-index:2;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--ink);transition:transform .12s}
+.card>.sv svg{width:21px;height:21px;fill:currentColor}
+.card>.sv[aria-pressed=true]{color:var(--red)}
+.card>.sv:active{transform:scale(.92)}
+.gcw{position:relative;margin-top:14px;min-height:340px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;isolation:isolate}
+.gcw:not(.ok)::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#f4f2ef 30%,#faf9f7 50%,#f4f2ef 70%);background-size:300% 100%;animation:gsk 1.3s linear infinite}
+.gcw.ok{min-height:0}
+.gcw gmp-place-details-compact{display:block;width:100%;border:0;border-radius:0;background:#fff;color-scheme:light;
+--gmp-mat-font-family:var(--sans);--gmp-mat-color-surface:#fff;--gmp-mat-color-on-surface:#111;--gmp-mat-color-on-surface-variant:#6f6f6f;
+--gmp-mat-color-primary:#111;--gmp-mat-color-outline-decorative:#ededed;--gmp-mat-color-info:#3d3d3d;
+--gmp-mat-color-secondary-container:#f4f4f4;--gmp-mat-color-on-secondary-container:#111;
+--gmp-mat-color-neutral-container:#f4f4f4;--gmp-mat-color-on-neutral-container:#6f6f6f}
+.card .mi{gap:2px}
+.card .mi svg{width:20px;height:20px;margin-right:-6px}
 #toast{position:fixed;left:50%;bottom:28px;z-index:60;width:max-content;max-width:calc(100% - 40px);padding:13px 20px;border-radius:24px;background:var(--ink);color:#fff;font-size:14.5px;font-weight:500;opacity:0;pointer-events:none;transform:translate(-50%,8px);transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
@@ -911,10 +927,17 @@ const cssUrl = (u) => String(u).replace(/["'()\\\s]/g, (c) => '%' + c.charCodeAt
    Place IDs may be stored (Google allows it); they were matched once and checked by name and distance. */
 const GPIDS = {"1201624":"ChIJpz5_QADDSjARUGIu5pAEZAQ","1201632":"ChIJO7pVFaDDSjARUI1CyPfDXwM","1201640":"ChIJfZkTH4_DSjARqJ12xbnOYv4","1201643":"ChIJPdKG7JbDSjARYg9PFXn5Fj0","1201644":"ChIJmTeucOPDSjARDrArqCrKAXg","1201645":"ChIJHaF8BZHDSjAREoSbTAcBptI","1201646":"ChIJA0qphpHDSjARWgoT2acmVZI","1201696":"ChIJDbJMMt7CSjARVYIHTGN8zGM","1201698":"ChIJ26JdmqjDSjARsQT3no2Clyk","1201701":"ChIJd-inGJDDSjARobTzXTT9ps8","1201708":"ChIJCZqS85DDSjARq_MGNnm5Z1o","1201717":"ChIJgSVs2ZTDSjARdH1OJ-OAjSg","1201739":"ChIJcz51qZHDSjAR6hZjyFA1Sus","1202374":"ChIJSVfSht_CSjARoZPfeYMFEpk","1202387":"ChIJ_4FPao7DSjARcIOesDiGKC0","1202390":"ChIJR1BHII_DSjARLn1AkmQCG1g","1202413":"ChIJ58CbFKTDSjARb0IQyKGv4Xs","1202418":"ChIJ84oqbAjDSjARRpnC5XGnvi8","1202429":"ChIJ7UTz6JPDSjAR7CjvONPM4lY","1202430":"ChIJqwuwTZDDSjARNDm2lNtNuic","1202438":"ChIJcejH0ErDSjARncZfGpOWM7s","1202444":"ChIJ47PBhLLDSjARTcg2WN-KiOI","1202485":"ChIJNXVcbpPDSjARST3vyTVHMp0","1203629":"ChIJZbMdQP_DSjARs_mnQrnQFbE","1203630":"ChIJhzP2AlfDSjARkMLo1aH3618","1203631":"ChIJ2Wj9fZPJSjARP5caRi4S1FE","1203634":"ChIJPy_5vWDDSjAR7jMEol74-tQ","1203636":"ChIJZ3FeN33DSjARqY7vn56zrmo","1203657":"ChIJ19UepkbDSjARsxSjMMKrqHY","1203659":"ChIJ-_9hWOvISjARbL4RoJBXgcQ","1203661":"ChIJay6Spz_JSjARi77ikDQArzQ","1203664":"ChIJEZ005xnCSjARv8asPh-pj4I","1203667":"ChIJWUlkDevDSjARRIA6feaij9c","1203679":"ChIJI0Ou_pnISjARTlvRI5xjPq8","1203682":"ChIJ2Vf3SBXESjARqnaKtsasE8w","1203684":"ChIJTTCe6szDSjARy_MBxFG_0x8","1203685":"ChIJaYsR9aXDSjARfVNDTuzZepo","1203686":"ChIJq7_8EKTDSjARNFNlwMjiwpU","1203753":"ChIJbdu480bDSjARpDc2Gf_hlIQ","1207634":"ChIJVXwMK47DSjARBdQlK3Buzw0","1207680":"ChIJ41kA8KTDSjARZsTuE9x-wvI","1207686":"ChIJX6PAQJbDSjARmOvbeQYY5v8","1207687":"ChIJA8SCqr3DSjAR5JWcqbbtg68","1207699":"ChIJh3eN5FfDSjARk6Z9QdlAPr8","1207708":"ChIJ0x3iE5jDSjARJmxg_i3SYZE","1207715":"ChIJHT0bipHDSjARctdOTeh_8uc","1207716":"ChIJMaFzFi7DSjAR-LkHvqoNrwU","1207765":"ChIJX5fJ3pTDSjARZ6OGFpS0Res","1207766":"ChIJVVUo8JPDSjARQDmlBHWxxjA","1207768":"ChIJa4wKYLnDSjARULf7TkTGK9E","1207769":"ChIJKYhXQhfCSjAR-92QQzcXih8","1210264":"ChIJ7_MpOLPDSjARniyNVCbpi1c","1210269":"ChIJ4V-V8JbDSjARKFrOJnFPIUE","1210270":"ChIJFfQKaevISjARJ1WreBPc7BU","1214584":"ChIJaWUsvI_DSjAR9hdKjBd98tc","1214618":"ChIJ0-_ztJbDSjARAdSX81CUsSM","1214636":"ChIJ5TdUPZjDSjAR48Q4RE5olgs","1214644":"ChIJAcOJ897DSjAR-MIgqljxh5Y","1214743":"ChIJV2YgpKbDSjARhHl3TONzvHs","1214799":"ChIJb4edl47DSjARbA94eO9y7PQ","1215608":"ChIJLeHf4RTASjARRMpeKyqaAfM","1215630":"ChIJ7e0x0KnDSjAR9AquEHLqmds","1215632":"ChIJjbcqOrbBSjARb_xog7OB3mU","1215633":"ChIJL8DmkTHDSjAR5aPOfI13P4g","1215634":"ChIJf1YhkWnDSjAREIPG1J9fIwM","1219068":"ChIJYZ-s_CDDSjAR3l-Ki0aZFaM","1219091":"ChIJZ0-zkPHDSjARifNWQD6sKOQ","1241081":"ChIJP5_cx0XDSjARmEZwFlZ_00Y","1241140":"ChIJB9722SjDSjARUzWCZHBmeWY","1241141":"ChIJW5yAQyXDSjARMqNnN0P2uZE","1241187":"ChIJk7yLYmjDSjARny9ffKzN9Ck","1241290":"ChIJN7ElEZfDSjAR1kLTszsuSxA","1241310":"ChIJ_15QaFnDSjARUCv5ikIKXak","1250303":"ChIJi7WDMJfDSjARcGDxELYEhsA","1250414":"ChIJbbVDPevDSjARrA0cvAhgb5Q","1251707":"ChIJNeMjLWHDSjARiBlQCqqza04","1251736":"ChIJT_bHm-LESjARIvsyaKzEkuI","1251760":"ChIJPzHlrlzDSjAR4pU5Y3TmMwg","1253628":"ChIJvW2-l__DSjAR992DAVFF_h0"};
 const GPLACES = false;
-/* Google's own live place panel (Places UI Kit) on the More info page: Google renders its rating,
-   reviews, photos and hours; nothing is copied or stored. Billed per load (10,000 free a month). */
-const GPANEL = true;
+/* Google's own live place panel (Places UI Kit) for the More info page. Off since v8: that page
+   shows only the guide's details (hours, full address and the rest); Google's photo is on the card. */
+const GPANEL = false;
 let gpOff = false;
+/* v8: each card shows Google's own compact place element (photo, rating, attribution), loaded live
+   as it nears the screen; nothing is copied or stored. Billed per load (Places UI Kit Query,
+   10,000 free a month), so a loaded one is kept and reused when the list redraws.
+   If Google fails, the card shows the free map instead. */
+const GCARD = true;
+let gcOff = false, gcErrs = 0;
+const gcHost = new Map();
 const pidOf = (p) => GPIDS[p.id] || '';
 const gmLink = (p) => gmURL(p) + (pidOf(p) ? '&query_place_id=' + encodeURIComponent(pidOf(p)) : '');
 function fullAddr(p) {
@@ -940,6 +963,65 @@ const mIO = 'IntersectionObserver' in window
   }, { rootMargin: '1000px 0px' })
   : null;
 function mWatch() { listEl.querySelectorAll('iframe[data-src]').forEach((f) => { if (mIO) mIO.observe(f); else if (!f.hasAttribute('src')) f.setAttribute('src', f.dataset.src); }); }
+const svHTML = (p, k) => `<button type="button" class="sv" data-save="${p.id}" aria-pressed="${k.s}" aria-label="${k.s ? 'Remove ' + esc(p.name) + ' from saved' : 'Save ' + esc(p.name)}">${ic(k.s ? 'heart' : 'heartO')}</button>`;
+const mapHTML = (p) => `<div class="ph map"><iframe data-src="${esc(embedURL(p))}" title="Map of ${esc(p.name)}" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>`;
+function cardMedia(p) {
+  if (gOff) return `<div class="ph ill"><a class="p b" href="${esc(gmLink(p))}" ${ext} aria-label="${esc(p.name)} on Google Maps">${ill(p.kind)}</a></div>`;
+  return GCARD && !gcOff && pidOf(p) ? `<div class="gcw" data-pid="${esc(pidOf(p))}"></div>` : mapHTML(p);
+}
+const gcIO = 'IntersectionObserver' in window
+  ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { gcIO.unobserve(e.target); gcFill(e.target); } }, { rootMargin: '600px 0px' })
+  : null;
+function gcWatch() {
+  if (gcIO) gcIO.disconnect();
+  listEl.querySelectorAll('.gcw:not(.on)').forEach((w) => {
+    const h = gcHost.get(w.dataset.pid);
+    if (h && !h.isConnected) { w.replaceWith(h); return; }
+    if (gcOff) gcToMap(w); else if (gcIO) gcIO.observe(w); else gcFill(w);
+  });
+}
+function gcToMap(w) {
+  const c = w.closest('.card'), p = c && byId.get(c.dataset.id);
+  if (gcHost.get(w.dataset.pid) === w) gcHost.delete(w.dataset.pid);
+  if (!p) { w.remove(); return; }
+  const t = document.createElement('div');
+  t.innerHTML = mapHTML(p);
+  const m = t.firstElementChild, f = m.firstElementChild;
+  w.replaceWith(m);
+  if (mIO) mIO.observe(f); else f.setAttribute('src', f.dataset.src);
+}
+function gcFill(w) {
+  if (w.classList.contains('on') || !w.isConnected) return;
+  if (gcOff) { gcToMap(w); return; }
+  const pid = w.dataset.pid, h = gcHost.get(pid);
+  if (h && !h.isConnected) { w.replaceWith(h); return; }
+  w.classList.add('on');
+  gcHost.set(pid, w);
+  let done = false, tm = 0, el = null;
+  const end = (ok) => {
+    if (done) return;
+    done = true;
+    clearTimeout(tm);
+    if (ok) { gcErrs = 0; w.classList.add('ok'); return; }
+    if (gcHost.get(pid) === w) gcHost.delete(pid);
+    if (!w.isConnected) return;
+    if (++gcErrs >= 3) gcOff = true;
+    gcToMap(w);
+    if (gcOff) listEl.querySelectorAll('.gcw:not(.ok)').forEach(gcToMap);
+  };
+  gLib().then(() => {
+    if (done) return;
+    w.innerHTML = '<gmp-place-details-compact orientation="vertical">'
+      + `<gmp-place-details-place-request place="${esc(pid)}"></gmp-place-details-place-request>`
+      + '<gmp-place-media></gmp-place-media><gmp-place-rating></gmp-place-rating>'
+      + '<gmp-place-attribution light-scheme-color="gray" dark-scheme-color="white"></gmp-place-attribution>'
+      + '</gmp-place-details-compact>';
+    el = w.firstElementChild;
+    el.addEventListener('gmp-load', () => end(true), { once: true });
+    el.addEventListener('gmp-error', () => end(false), { once: true });
+    tm = setTimeout(() => end(!!el.place), 15000);
+  }).catch(() => end(false));
+}
 let lastVis = '';
 function gGiveUp() {
   gOff = true;
@@ -1087,23 +1169,21 @@ function metaHTML(p) {
   return (D ? glyph(p.d, 'g') : '') + [D ? `<span class="dn">${D.s}</span>` : '', esc(p.cu), priceTxt(p.price)].filter(Boolean).join(' · ');
 }
 function cardHTML(p, t) {
-  const k = pick(p.id), tel = telOf(p);
+  const k = pick(p.id);
   const tags = (p.isNew ? '<span class="tag new">New in 2027</span>' : '') + (k.v ? `<span class="tag ok">${ic('chk')}Been here</span>` : '');
   return `<article class="card" data-id="${p.id}">`
     + `<a class="info" href="#p${p.id}"><h3>${esc(p.name)}</h3><p class="cl">${cmeta(p, t)}</p>${bdgHTML(p)}</a>`
-    + phHTML(p, null, k)
+    + svHTML(p, k) + cardMedia(p)
     + `<p class="addr">${esc(fullAddr(p))}</p>${tags ? `<p class="tags">${tags}</p>` : ''}`
-    + `<div class="acts"><a class="btn pri" href="${esc(gmLink(p))}" ${ext}>${ic('place')}Google Maps</a>`
-    + (tel ? `<a class="btn" href="tel:${esc(tel)}" aria-label="Call ${esc(p.name)}, ${esc(telTxt(p))}">${ic('phone')}${esc(telTxt(p))}</a>` : '')
-    + `</div><a class="more" href="#p${p.id}">More info${ic('chev')}</a></article>`;
+    + `<div class="acts"><a class="btn mi" href="#p${p.id}">More info${ic('chev')}</a>`
+    + `<a class="btn pri" href="${esc(gmLink(p))}" ${ext}>${ic('place')}Google Maps</a></div></article>`;
 }
-/* update a card in place, keeping its map so it does not reload */
+/* update a card in place, keeping its Google photo or map so it does not load again */
 function patchCard(c, p) {
   const tmp = document.createElement('div');
   tmp.innerHTML = cardHTML(p, at());
-  const n = tmp.firstElementChild, om = c.querySelector('.ph.map'), nm = n.querySelector('.ph.map');
-  if (!om || !nm) { c.replaceWith(n); mWatch(); return; }
-  om.querySelector('.sv').replaceWith(nm.querySelector('.sv'));
+  const n = tmp.firstElementChild, om = c.querySelector('.gcw, .ph'), nm = n.querySelector('.gcw, .ph');
+  if (!om || !nm) { c.replaceWith(n); gcWatch(); mWatch(); return; }
   const kids = [...n.children], i = kids.indexOf(nm);
   [...c.children].forEach((el) => { if (el !== om) el.remove(); });
   kids.slice(0, i).forEach((el) => om.before(el));
@@ -1153,6 +1233,7 @@ function renderList() {
     return;
   }
   listEl.innerHTML = groups(v).map((x) => `<section>${secHTML(x)}${x.g.map((p) => cardHTML(p, t)).join('')}</section>`).join('');
+  gcWatch();
   mWatch();
 }
 const placesTxt = (n) => n + (n === 1 ? ' place' : ' places');
@@ -1351,7 +1432,7 @@ function gpFallback() {
   if (w) w.remove();
   if (l && p) l.outerHTML = ilistHTML(p, false);
 }
-function gpFail() { gpOff = true; gpFallback(); }
+function gpFail() { gpOff = true; gcOff = true; gpFallback(); listEl.querySelectorAll('.gcw:not(.ok)').forEach(gcToMap); }
 function gPanelInit() {
   const w = sheet.querySelector('#gWrap');
   if (!w) return;
@@ -1561,7 +1642,7 @@ listEl.addEventListener('click', (e) => {
     renderPage();
     return;
   }
-  if (e.target.closest('a.info')) S.pushed = true;
+  if (e.target.closest('a.info, a.mi')) S.pushed = true;
 });
 sheet.addEventListener('click', (e) => {
   if (e.target.closest('#dBack')) { closeSheet(); return; }
