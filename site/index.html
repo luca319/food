@@ -301,6 +301,53 @@ textarea::placeholder{color:var(--mut)}
 .near small{display:block;margin-top:2px;font-size:13.5px;line-height:1.35;color:var(--mut)}
 .near small .g{display:inline-block;width:13px;height:13px;margin-right:5px;vertical-align:-2px;fill:var(--red)}
 .near em{font-size:14px;font-style:normal;font-weight:500;color:var(--mut);white-space:nowrap}
+/* v7: free Google map on cards, More info, premium place page */
+.card .info .bdg{display:block;margin:10px 0 0}
+.bd2{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px 0 6px;border-radius:14px;background:var(--tile);font-size:13px;font-weight:600;line-height:1;color:var(--ink)}
+.bd2 svg{width:18px;height:18px;flex:none;fill:var(--red)}
+.ph.map{display:block;height:224px}
+.ph.map iframe{display:block;width:100%;height:100%;border:0;background:transparent}
+.ph.map.tall{height:260px;margin:0}
+.more{display:flex;align-items:center;justify-content:center;gap:2px;height:46px;margin-top:8px;border:1px solid var(--soft2);border-radius:23px;background:#fff;font-size:15px;font-weight:600;letter-spacing:-.005em;color:var(--ink);text-decoration:none;transition:transform .12s}
+.more svg{width:20px;height:20px;margin-right:-6px;fill:currentColor}
+.more:active{transform:scale(.97)}
+.dtop{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;height:68px;padding:0 14px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(1.8) blur(16px);backdrop-filter:saturate(1.8) blur(16px)}
+.dtop .round{position:static;box-shadow:none;background:var(--soft)}
+.dtop .round .c{display:grid;place-items:center}
+#dSave[aria-pressed=true] svg{fill:var(--red)}
+.dbody{padding:6px 20px 64px}
+.eyebrow{display:flex;align-items:center;gap:7px;margin:4px 0 14px;font-size:14px;font-weight:600;letter-spacing:-.005em;color:var(--red)}
+.eyebrow .g{width:19px;height:19px;flex:none;fill:var(--red)}
+.dbody h2{font-size:44px;line-height:1.02}
+.dbody .meta{margin-top:10px;color:var(--ink2)}
+.dacts{display:flex;gap:8px;margin-top:22px}
+.ilist{margin-top:26px;padding:0 18px;border:1px solid var(--line);border-radius:22px;background:#fff}
+.ilist .row{grid-template-columns:22px minmax(0,1fr) auto;padding:17px 0}
+.ilist .row:first-child{border-top:0}
+.ilist .row:last-child{border-bottom:0}
+.ilist .row>svg{margin-top:2px}
+.ilist .lbl{margin:0 0 3px;font-size:13px;font-weight:500;line-height:1.3;color:var(--mut)}
+.ilist .v{font-size:15.5px;line-height:1.45;color:var(--ink)}
+.ilist a.row .v{font-weight:600}
+.ilist .cp{margin-top:8px}
+.ilist .hrs{margin-top:10px}
+.ilist .hrs td{padding:5px 0}
+.ilist .hrs td:first-child{width:7.6em}
+.ilist .hrs tr.today td{color:var(--ink)}
+
+.gwrap{position:relative;margin-top:26px;min-height:380px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#fff}
+.gwrap:not(.ok)::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#f4f2ef 30%,#faf9f7 50%,#f4f2ef 70%);background-size:300% 100%;animation:gsk 1.3s linear infinite}
+.gwrap.ok{min-height:0}
+@keyframes gsk{from{background-position:100% 0}to{background-position:0 0}}
+.gwrap gmp-place-details{display:block;width:100%;border:0;border-radius:0;background:#fff;color-scheme:light;
+--gmp-mat-font-family:var(--sans);
+--gmp-mat-color-surface:#fff;--gmp-mat-color-on-surface:#111;--gmp-mat-color-on-surface-variant:#6f6f6f;
+--gmp-mat-color-primary:#111;--gmp-mat-color-outline-decorative:#ededed;--gmp-mat-color-info:#3d3d3d;
+--gmp-mat-color-positive:#167548;--gmp-mat-color-negative:#c0122c;
+--gmp-mat-color-secondary-container:#f5f2ee;--gmp-mat-color-on-secondary-container:#111;
+--gmp-mat-color-neutral-container:#f4f4f4;--gmp-mat-color-on-neutral-container:#6f6f6f;
+--gmp-popular-times-bar-color:#e6e1da;--gmp-popular-times-bar-current-hour-color:#111;--gmp-popular-times-bar-current-hour-live-color:#c0122c}
+.gwrap+.ilist{margin-top:14px}
 #toast{position:fixed;left:50%;bottom:28px;z-index:60;width:max-content;max-width:calc(100% - 40px);padding:13px 20px;border-radius:24px;background:var(--ink);color:#fff;font-size:14.5px;font-weight:500;opacity:0;pointer-events:none;transform:translate(-50%,8px);transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
@@ -620,8 +667,8 @@ textarea::placeholder{color:var(--mut)}
 <div id="city" hidden></div>
 <main id="list"></main>
 <footer id="fHome">
-<p>Tap a destination to see where to eat. <b>Google Maps</b> opens each place’s photos and reviews, and <b>Waze</b> starts car navigation.</p>
-<p>Destination photos are AI-generated. Food photos and ratings come live from Google Maps. Open and closed times use Malaysia time.</p>
+<p>Tap a destination to see where to eat. <b>Google Maps</b> opens each place’s photos and reviews.</p>
+<p>Destination photos are AI-generated. Open and closed times use Malaysia time.</p>
 </footer>
 <div id="fCity" class="endpad" hidden></div>
 </div>
@@ -688,6 +735,8 @@ const PATH = {
   spark: 'M12 2c.8 5.2 2.8 8.2 9 9-6.2.8-8.2 3.8-9 9-.8-5.2-2.8-8.2-9-9 6.2-.8 8.2-3.8 9-9zm7.5-.5c.3 1.8 1 2.8 3 3-2 .3-2.7 1.2-3 3-.3-1.8-1-2.7-3-3 2-.2 2.7-1.2 3-3z',
   list: 'M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5 5.5 6.83 5.5 6 4.83 4.5 4 4.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5 1.5-.68 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z',
   chev: 'M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z',
+  cash: 'M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z',
+  starO: 'M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z',
   pics: 'M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4 2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z',
   chkO: 'M16.59 7.58 10 14.17l-3.59-3.58L5 12l5 5 8-8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z'
 };
@@ -717,10 +766,10 @@ const TAGS = {
 const NEW = new Set(['1251736', '1215632', '1250414', '1202438', '1250303', '1251707', '1253628', '1251760']);
 const AWARD = { '1253628': 'Opening of the Year 2027' };
 const CITIES = [
-  { id: 'penang', name: 'Penang', home: 'George Town', img: 'img/penang-2.jpg', sub: (n) => n + ' places · MICHELIN Guide 2027',
+  { id: 'penang', name: 'Penang', state: 'Pulau Pinang', home: 'George Town', img: 'img/penang-2.jpg', sub: (n) => n + ' places · MICHELIN Guide 2027',
     areas: [[/Tanjung Bungah/i, 'Tanjung Bungah'], [/Batu Feringgi/i, 'Batu Ferringhi'], [/Air Itam|Ayer Itam/i, 'Air Itam'], [/Bayan Lepas/i, 'Bayan Lepas'], [/Tun Sardon/i, 'Gelugor'], [/Butterworth/i, 'Butterworth'], [/Bukit Mertajam/i, 'Bukit Mertajam']],
     order: ['George Town', 'Air Itam', 'Tanjung Bungah', 'Batu Ferringhi', 'Gelugor', 'Bayan Lepas', 'Butterworth', 'Bukit Mertajam'] },
-  { id: 'ipoh', name: 'Ipoh', home: 'Ipoh', img: 'img/ipoh-2.jpg', sub: (n) => (n ? n + ' places' : 'Your Ipoh food stops'), areas: [], order: ['Ipoh'] }
+  { id: 'ipoh', name: 'Ipoh', state: 'Perak', home: 'Ipoh', img: 'img/ipoh-2.jpg', sub: (n) => (n ? n + ' places' : 'Your Ipoh food stops'), areas: [], order: ['Ipoh'] }
 ];
 const cityOf = (id) => CITIES.find((c) => c.id === id) || CITIES[0];
 
@@ -858,14 +907,47 @@ const gWant = new Set(), gFly = new Set();
 const GF = ['rating', 'userRatingCount', 'priceRange', 'priceLevel', 'primaryTypeDisplayName', 'photos', 'googleMapsURI'];
 const GF_MIN = ['rating', 'userRatingCount', 'photos', 'googleMapsURI'];
 const cssUrl = (u) => String(u).replace(/["'()\\\s]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
-const gmLink = (p, g) => (g && g.uri) || (GPID[p.id] ? gmURL(p) + '&query_place_id=' + encodeURIComponent(GPID[p.id]) : gmURL(p));
+/* v7: Google's free map embed (Maps Embed API, no charge) on every card and no paid Places calls.
+   Place IDs may be stored (Google allows it); they were matched once and checked by name and distance. */
+const GPIDS = {"1201624":"ChIJpz5_QADDSjARUGIu5pAEZAQ","1201632":"ChIJO7pVFaDDSjARUI1CyPfDXwM","1201640":"ChIJfZkTH4_DSjARqJ12xbnOYv4","1201643":"ChIJPdKG7JbDSjARYg9PFXn5Fj0","1201644":"ChIJmTeucOPDSjARDrArqCrKAXg","1201645":"ChIJHaF8BZHDSjAREoSbTAcBptI","1201646":"ChIJA0qphpHDSjARWgoT2acmVZI","1201696":"ChIJDbJMMt7CSjARVYIHTGN8zGM","1201698":"ChIJ26JdmqjDSjARsQT3no2Clyk","1201701":"ChIJd-inGJDDSjARobTzXTT9ps8","1201708":"ChIJCZqS85DDSjARq_MGNnm5Z1o","1201717":"ChIJgSVs2ZTDSjARdH1OJ-OAjSg","1201739":"ChIJcz51qZHDSjAR6hZjyFA1Sus","1202374":"ChIJSVfSht_CSjARoZPfeYMFEpk","1202387":"ChIJ_4FPao7DSjARcIOesDiGKC0","1202390":"ChIJR1BHII_DSjARLn1AkmQCG1g","1202413":"ChIJ58CbFKTDSjARb0IQyKGv4Xs","1202418":"ChIJ84oqbAjDSjARRpnC5XGnvi8","1202429":"ChIJ7UTz6JPDSjAR7CjvONPM4lY","1202430":"ChIJqwuwTZDDSjARNDm2lNtNuic","1202438":"ChIJcejH0ErDSjARncZfGpOWM7s","1202444":"ChIJ47PBhLLDSjARTcg2WN-KiOI","1202485":"ChIJNXVcbpPDSjARST3vyTVHMp0","1203629":"ChIJZbMdQP_DSjARs_mnQrnQFbE","1203630":"ChIJhzP2AlfDSjARkMLo1aH3618","1203631":"ChIJ2Wj9fZPJSjARP5caRi4S1FE","1203634":"ChIJPy_5vWDDSjAR7jMEol74-tQ","1203636":"ChIJZ3FeN33DSjARqY7vn56zrmo","1203657":"ChIJ19UepkbDSjARsxSjMMKrqHY","1203659":"ChIJ-_9hWOvISjARbL4RoJBXgcQ","1203661":"ChIJay6Spz_JSjARi77ikDQArzQ","1203664":"ChIJEZ005xnCSjARv8asPh-pj4I","1203667":"ChIJWUlkDevDSjARRIA6feaij9c","1203679":"ChIJI0Ou_pnISjARTlvRI5xjPq8","1203682":"ChIJ2Vf3SBXESjARqnaKtsasE8w","1203684":"ChIJTTCe6szDSjARy_MBxFG_0x8","1203685":"ChIJaYsR9aXDSjARfVNDTuzZepo","1203686":"ChIJq7_8EKTDSjARNFNlwMjiwpU","1203753":"ChIJbdu480bDSjARpDc2Gf_hlIQ","1207634":"ChIJVXwMK47DSjARBdQlK3Buzw0","1207680":"ChIJ41kA8KTDSjARZsTuE9x-wvI","1207686":"ChIJX6PAQJbDSjARmOvbeQYY5v8","1207687":"ChIJA8SCqr3DSjAR5JWcqbbtg68","1207699":"ChIJh3eN5FfDSjARk6Z9QdlAPr8","1207708":"ChIJ0x3iE5jDSjARJmxg_i3SYZE","1207715":"ChIJHT0bipHDSjARctdOTeh_8uc","1207716":"ChIJMaFzFi7DSjAR-LkHvqoNrwU","1207765":"ChIJX5fJ3pTDSjARZ6OGFpS0Res","1207766":"ChIJVVUo8JPDSjARQDmlBHWxxjA","1207768":"ChIJa4wKYLnDSjARULf7TkTGK9E","1207769":"ChIJKYhXQhfCSjAR-92QQzcXih8","1210264":"ChIJ7_MpOLPDSjARniyNVCbpi1c","1210269":"ChIJ4V-V8JbDSjARKFrOJnFPIUE","1210270":"ChIJFfQKaevISjARJ1WreBPc7BU","1214584":"ChIJaWUsvI_DSjAR9hdKjBd98tc","1214618":"ChIJ0-_ztJbDSjARAdSX81CUsSM","1214636":"ChIJ5TdUPZjDSjAR48Q4RE5olgs","1214644":"ChIJAcOJ897DSjAR-MIgqljxh5Y","1214743":"ChIJV2YgpKbDSjARhHl3TONzvHs","1214799":"ChIJb4edl47DSjARbA94eO9y7PQ","1215608":"ChIJLeHf4RTASjARRMpeKyqaAfM","1215630":"ChIJ7e0x0KnDSjAR9AquEHLqmds","1215632":"ChIJjbcqOrbBSjARb_xog7OB3mU","1215633":"ChIJL8DmkTHDSjAR5aPOfI13P4g","1215634":"ChIJf1YhkWnDSjAREIPG1J9fIwM","1219068":"ChIJYZ-s_CDDSjAR3l-Ki0aZFaM","1219091":"ChIJZ0-zkPHDSjARifNWQD6sKOQ","1241081":"ChIJP5_cx0XDSjARmEZwFlZ_00Y","1241140":"ChIJB9722SjDSjARUzWCZHBmeWY","1241141":"ChIJW5yAQyXDSjARMqNnN0P2uZE","1241187":"ChIJk7yLYmjDSjARny9ffKzN9Ck","1241290":"ChIJN7ElEZfDSjAR1kLTszsuSxA","1241310":"ChIJ_15QaFnDSjARUCv5ikIKXak","1250303":"ChIJi7WDMJfDSjARcGDxELYEhsA","1250414":"ChIJbbVDPevDSjARrA0cvAhgb5Q","1251707":"ChIJNeMjLWHDSjARiBlQCqqza04","1251736":"ChIJT_bHm-LESjARIvsyaKzEkuI","1251760":"ChIJPzHlrlzDSjAR4pU5Y3TmMwg","1253628":"ChIJvW2-l__DSjAR992DAVFF_h0"};
+const GPLACES = false;
+/* Google's own live place panel (Places UI Kit) on the More info page: Google renders its rating,
+   reviews, photos and hours; nothing is copied or stored. Billed per load (10,000 free a month). */
+const GPANEL = true;
+let gpOff = false;
+const pidOf = (p) => GPIDS[p.id] || '';
+const gmLink = (p) => gmURL(p) + (pidOf(p) ? '&query_place_id=' + encodeURIComponent(pidOf(p)) : '');
+function fullAddr(p) {
+  const C = cityOf(p.city), parts = String(p.street || '').split(', ').filter(Boolean), town = p.area || C.home;
+  const re = (C.areas.find(([, l]) => l === town) || [])[0];
+  if (!parts.some((x) => (re && re.test(x)) || norm(x).includes(norm(town)))) parts.push(town);
+  return parts.join(', ') + ', ' + (p.postal ? p.postal + ' ' : '') + (C.state || C.name);
+}
+const telOf = (p) => String(p.tel || '').replace(/[^\d+]/g, '');
+const telTxt = (p) => String(p.tel || '').replace(/^\+60\s*/, '0');
+const PRICE_L = ['', 'On a budget', 'A moderate spend', 'Special occasion', 'Spare no expense'];
+const embedURL = (p) => 'https://www.google.com/maps/embed/v1/place?key=' + encodeURIComponent(GKEY) + '&q='
+  + (pidOf(p) ? 'place_id:' + pidOf(p) : encodeURIComponent(plainName(p) + ', ' + fullAddr(p))) + '&zoom=16&language=en&region=MY';
+/* card maps load when near the screen and unload when far away, so a long list stays light on a phone;
+   a fresh iframe is swapped in to unload, which keeps the Back button history clean */
+const mIO = 'IntersectionObserver' in window
+  ? new IntersectionObserver((es) => {
+    for (const e of es) {
+      const f = e.target;
+      if (e.isIntersecting) { if (!f.hasAttribute('src')) f.setAttribute('src', f.dataset.src); }
+      else if (f.hasAttribute('src')) { const n = f.cloneNode(false); n.removeAttribute('src'); mIO.unobserve(f); f.replaceWith(n); mIO.observe(n); }
+    }
+  }, { rootMargin: '1000px 0px' })
+  : null;
+function mWatch() { listEl.querySelectorAll('iframe[data-src]').forEach((f) => { if (mIO) mIO.observe(f); else if (!f.hasAttribute('src')) f.setAttribute('src', f.dataset.src); }); }
+let lastVis = '';
 function gGiveUp() {
   gOff = true;
   gWant.clear();
   for (const id of byId.keys()) if (!G.has(id)) G.set(id, { st: 'err' });
   listEl.querySelectorAll('.ph.ld').forEach((x) => { const c = x.closest('.card'); if (c) gPaint(c.dataset.id); });
 }
-window.gm_authFailure = gGiveUp;
+window.gm_authFailure = GPLACES ? gGiveUp : gpFail;
 function gLib() {
   if (gOff) return Promise.reject(new Error('Google is off'));
   if (!gReady) {
@@ -878,7 +960,7 @@ function gLib() {
       sc.onerror = () => rej(new Error('Google Maps did not load'));
       document.head.appendChild(sc);
     }).then(() => google.maps.importLibrary('places'));
-    gReady.catch(gGiveUp);
+    gReady.catch(GPLACES ? gGiveUp : gpFail);
   }
   return gReady;
 }
@@ -913,7 +995,7 @@ async function gFetch(p) {
   return { st: 'ok', r: typeof pl.rating === 'number' ? pl.rating : null, n: pl.userRatingCount || 0, pr: priceOf(pl), ty: pl.primaryTypeDisplayName || '', uri: pl.googleMapsURI || '', ph };
 }
 function gQueue(id) {
-  if (gOff || G.has(id) || gWant.has(id) || gFly.has(id) || !byId.has(id)) return;
+  if (!GPLACES || gOff || G.has(id) || gWant.has(id) || gFly.has(id) || !byId.has(id)) return;
   gWant.add(id);
   gPump();
 }
@@ -929,7 +1011,7 @@ const gIO = 'IntersectionObserver' in window
   ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { gIO.unobserve(e.target); gQueue(e.target.dataset.id); } }, { rootMargin: '500px 0px' })
   : null;
 function gWatch() {
-  if (gOff) return;
+  if (!GPLACES || gOff) return;
   listEl.querySelectorAll('.card').forEach((c) => { if (!G.has(c.dataset.id)) { if (gIO) gIO.observe(c); else gQueue(c.dataset.id); } });
 }
 function gPaint(id) {
@@ -958,18 +1040,17 @@ function clHTML(p, g, t) {
   return [esc(ok && g.pr ? g.pr : priceTxt(p.price)), esc(ok && g.ty ? g.ty : p.cu), `<b class="${st.c}">${esc(st.w)}</b>${st.r ? ' · ' + esc(st.r) : ''}`].filter(Boolean).join(' · ');
 }
 function phHTML(p, g, k) {
-  const D = DIST[p.d], link = gmLink(p, g);
-  const bd = D ? `<span class="bd">${glyph(p.d)}${esc(p.d === 's' ? 'MICHELIN Selected' : D.s)}</span>` : '';
   const sv = `<button type="button" class="sv" data-save="${p.id}" aria-pressed="${k.s}" aria-label="${k.s ? 'Remove ' + esc(p.name) + ' from saved' : 'Save ' + esc(p.name)}">${ic(k.s ? 'heart' : 'heartO')}</button>`;
-  if (g && g.st === 'ok' && g.ph.length) {
-    const ph = g.ph, f = ph[0];
-    return `<div class="ph n${ph.length}"><a class="p b" href="${esc(link)}" ${ext} style="background-image:url('${esc(cssUrl(f.u))}')" aria-label="Photos of ${esc(p.name)} on Google Maps"></a>`
-      + ph.slice(1).map((x, i) => `<a class="p" href="${esc(link)}" ${ext} style="background-image:url('${esc(cssUrl(x.u))}')" aria-label="More photos on Google Maps">${i === ph.length - 2 ? `<span class="more">${ic('pics')}Photos</span>` : ''}</a>`).join('')
-      + `<a class="by" href="${esc(f.byu || link)}" ${ext}>Google Maps${f.by ? ' · Photo: ' + esc(f.by) : ''}</a>${bd}${sv}</div>`;
-  }
-  if (gOff || g) return `<div class="ph ill"><a class="p b" href="${esc(link)}" ${ext} aria-label="Photos and reviews of ${esc(p.name)} on Google Maps">${ill(p.kind)}</a>${bd}${sv}</div>`;
-  return `<div class="ph ld n1"><span class="p b"></span>${bd}${sv}</div>`;
+  if (gOff) return `<div class="ph ill"><a class="p b" href="${esc(gmLink(p))}" ${ext} aria-label="${esc(p.name)} on Google Maps">${ill(p.kind)}</a>${sv}</div>`;
+  return `<div class="ph map"><iframe data-src="${esc(embedURL(p))}" title="Map of ${esc(p.name)}" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>${sv}</div>`;
 }
+const stCard = (st) => `<b class="${st.c}">${esc(st.w)}</b>${st.r ? ' · ' + esc(st.r) : ''}`;
+function cmeta(p, t) {
+  const a = [priceTxt(p.price), esc(p.cu)].filter(Boolean);
+  a.push(`<span class="st">${stCard(status(p, t))}</span>`);
+  return a.join(' · ');
+}
+const bdgHTML = (p) => (DIST[p.d] ? `<span class="bdg"><span class="bd2">${glyph(p.d)}${esc(p.d === 's' ? 'MICHELIN Selected' : DIST[p.d].s)}</span></span>` : '');
 function smetaHTML(p, g) {
   const ok = g && g.st === 'ok';
   return [esc(ok && g.ty ? g.ty : p.cu), esc(ok && g.pr ? g.pr : priceTxt(p.price)), esc(p.area)].filter(Boolean).join(' · ');
@@ -1006,14 +1087,27 @@ function metaHTML(p) {
   return (D ? glyph(p.d, 'g') : '') + [D ? `<span class="dn">${D.s}</span>` : '', esc(p.cu), priceTxt(p.price)].filter(Boolean).join(' · ');
 }
 function cardHTML(p, t) {
-  const k = pick(p.id), g = G.get(p.id);
+  const k = pick(p.id), tel = telOf(p);
   const tags = (p.isNew ? '<span class="tag new">New in 2027</span>' : '') + (k.v ? `<span class="tag ok">${ic('chk')}Been here</span>` : '');
   return `<article class="card" data-id="${p.id}">`
-    + `<a class="info" href="#p${p.id}"><h3>${esc(p.name)}</h3><p class="gr">${grHTML(g)}</p><p class="cl">${clHTML(p, g, t)}</p></a>`
-    + phHTML(p, g, k)
-    + `<p class="addr">${esc(p.addr)}</p>${tags ? `<p class="tags">${tags}</p>` : ''}`
-    + `<div class="acts"><a class="btn pri" data-gm href="${esc(gmLink(p, g))}" ${ext}>${ic('place')}Google Maps</a><a class="btn" href="${esc(wazeURL(p))}" ${ext}>${ic('car')}Waze</a></div>`
-    + `</article>`;
+    + `<a class="info" href="#p${p.id}"><h3>${esc(p.name)}</h3><p class="cl">${cmeta(p, t)}</p>${bdgHTML(p)}</a>`
+    + phHTML(p, null, k)
+    + `<p class="addr">${esc(fullAddr(p))}</p>${tags ? `<p class="tags">${tags}</p>` : ''}`
+    + `<div class="acts"><a class="btn pri" href="${esc(gmLink(p))}" ${ext}>${ic('place')}Google Maps</a>`
+    + (tel ? `<a class="btn" href="tel:${esc(tel)}" aria-label="Call ${esc(p.name)}, ${esc(telTxt(p))}">${ic('phone')}${esc(telTxt(p))}</a>` : '')
+    + `</div><a class="more" href="#p${p.id}">More info${ic('chev')}</a></article>`;
+}
+/* update a card in place, keeping its map so it does not reload */
+function patchCard(c, p) {
+  const tmp = document.createElement('div');
+  tmp.innerHTML = cardHTML(p, at());
+  const n = tmp.firstElementChild, om = c.querySelector('.ph.map'), nm = n.querySelector('.ph.map');
+  if (!om || !nm) { c.replaceWith(n); mWatch(); return; }
+  om.querySelector('.sv').replaceWith(nm.querySelector('.sv'));
+  const kids = [...n.children], i = kids.indexOf(nm);
+  [...c.children].forEach((el) => { if (el !== om) el.remove(); });
+  kids.slice(0, i).forEach((el) => om.before(el));
+  kids.slice(i + 1).reverse().forEach((el) => om.after(el));
 }
 function vis() {
   const t = at(), words = norm(S.q).split(/\s+/).filter(Boolean), inCity = S.view === 'city' || S.view === 'cat';
@@ -1046,11 +1140,12 @@ const hasPlaces = (city) => P.some((p) => p.city === city);
 function renderList() {
   if (!S.q && (S.view === 'home' || (S.view === 'city' && hasPlaces(S.city)))) { listEl.innerHTML = ''; return; }
   const t = at(), v = vis();
+  lastVis = v.map((p) => p.id).join();
   if (!v.length) {
     const C = cityOf(S.city);
     const none = (S.view === 'city' || S.view === 'cat') && !hasPlaces(S.city);
     let h, m, b = '';
-    if (none) { h = `No ${esc(C.name)} places yet`; m = `Your ${esc(C.name)} food stops will appear here, with the same Google Maps and Waze buttons.`; }
+    if (none) { h = `No ${esc(C.name)} places yet`; m = `Your ${esc(C.name)} food stops will appear here, with the same Google Maps button.`; }
     else if (S.view === 'saved' && !S.q && !S.open) { h = 'Nothing saved yet'; m = 'Tap the heart on any place to keep it here.'; }
     else if (S.view === 'been' && !S.q && !S.open) { h = 'No places marked yet'; m = 'Open a place and tap “Mark as been here”.'; }
     else { h = 'No places match'; m = S.open ? 'Nothing is open at this time with these filters.' : 'Try another word or category.'; b = '<button type="button" id="clr">Clear filters</button>'; }
@@ -1058,7 +1153,7 @@ function renderList() {
     return;
   }
   listEl.innerHTML = groups(v).map((x) => `<section>${secHTML(x)}${x.g.map((p) => cardHTML(p, t)).join('')}</section>`).join('');
-  gWatch();
+  mWatch();
 }
 const placesTxt = (n) => n + (n === 1 ? ' place' : ' places');
 function renderHead() {
@@ -1157,7 +1252,7 @@ function refreshStatuses() {
   const t = at();
   for (const c of listEl.querySelectorAll('.card')) {
     const p = byId.get(c.dataset.id), el = c.querySelector('.st');
-    if (p && el) el.innerHTML = stHTML(status(p, t));
+    if (p && el) el.innerHTML = stCard(status(p, t));
   }
   if (S.cur) for (const el of sheet.querySelectorAll('.dst')) el.innerHTML = stHTML(status(byId.get(S.cur), t));
 }
@@ -1206,36 +1301,75 @@ function closeTime() {
   syncLock();
   if (usedKeys) $('#fTime').focus({ preventScroll: true });
 }
-function sheetHTML(p) {
-  const t = at(), k = pick(p.id), D = DIST[p.d];
-  const tel = (p.tel || '').replace(/[^\d+]/g, '');
-  const full = `${p.street}${p.postal ? ', ' + p.postal : ''} ${cityOf(p.city).name}`;
+const gPanelHTML = (p) => '<div class="gwrap" id="gWrap"><gmp-place-details>'
+  + `<gmp-place-details-place-request place="${esc(pidOf(p))}"></gmp-place-details-place-request>`
+  + '<gmp-place-media lightbox-preferred></gmp-place-media><gmp-place-rating></gmp-place-rating><gmp-place-type></gmp-place-type>'
+  + '<gmp-place-price></gmp-place-price><gmp-place-opening-hours></gmp-place-opening-hours><gmp-place-address></gmp-place-address>'
+  + '<gmp-place-phone-number></gmp-place-phone-number><gmp-place-website></gmp-place-website>'
+  + '<gmp-place-popular-times></gmp-place-popular-times><gmp-place-reviews></gmp-place-reviews>'
+  + '<gmp-place-attribution light-scheme-color="gray" dark-scheme-color="white"></gmp-place-attribution>'
+  + '</gmp-place-details></div>';
+function ilistHTML(p, pan) {
+  const t = at(), tel = telOf(p), full = fullAddr(p);
   const hrs = p.hours
-    ? `<table class="hrs"><tbody>${DAYS.map((dn, i) => `<tr${i === t.d ? ' class="today"' : ''}><td>${dn}</td><td>${p.hours[i].length ? p.hours[i].map(([a, b]) => fmtT(a) + ' – ' + fmtT(b)).join('<br>') : 'Closed'}</td></tr>`).join('')}</tbody></table>`
-    : '<p class="hint">Opening hours aren’t listed for this place. Check Google Maps before you go.</p>';
+    ? `<table class="hrs"><tbody>${DAYS.map((dn, i) => `<tr${i === t.d ? ' class="today"' : ''}><td>${FULLDAYS[i]}</td><td>${p.hours[i].length ? p.hours[i].map(([a, b]) => fmtT(a) + ' – ' + fmtT(b)).join('<br>') : 'Closed'}</td></tr>`).join('')}</tbody></table>`
+    : '';
+  const R = {
+    addr: `<div class="row">${ic('placeO')}<div><p class="lbl">Address</p><p class="sel v" id="dAddr">${esc(full)}</p></div><button type="button" class="cp" id="dCopy">Copy</button></div>`,
+    tel: tel ? `<a class="row" href="tel:${esc(tel)}">${ic('phoneO')}<div><p class="lbl">Phone</p><p class="v">${esc(telTxt(p))}</p></div></a>` : '',
+    hrs: `<div class="row">${ic('clock')}<div><p class="lbl">Hours</p><p class="dst v">${stHTML(status(p, t))}</p>${hrs}</div></div>`,
+    price: p.price ? `<div class="row">${ic('cash')}<div><p class="lbl">Price</p><p class="v">${priceTxt(p.price)} · ${PRICE_L[Math.min(4, p.price)]}</p></div></div>` : '',
+    resv: `<div class="row">${ic('fork')}<div><p class="lbl">Reservations</p><p class="v">${p.resv ? 'Takes reservations' : 'Doesn’t take reservations'}</p></div></div>`,
+    mich: p.d && p.slug ? `<a class="row" href="${esc(michURL(p))}" ${ext}>${ic('book')}<div><p class="lbl">MICHELIN Guide</p><p class="v">Open the guide’s page</p></div>${ic('ext')}</a>` : '',
+    rev: `<a class="row" href="${esc(gmLink(p))}" ${ext}>${ic('starO')}<div><p class="lbl">Reviews and photos</p><p class="v">See them on Google Maps</p></div>${ic('ext')}</a>`,
+  };
+  return '<div class="ilist">' + (pan ? ['resv', 'mich'] : ['addr', 'tel', 'hrs', 'price', 'resv', 'mich', 'rev']).map((x) => R[x]).join('') + '</div>';
+}
+function sheetHTML(p) {
+  const t = at(), k = pick(p.id), D = DIST[p.d], tel = telOf(p), pan = GPANEL && !gOff && !gpOff && !!pidOf(p);
   const near = P.filter((q) => q !== p && q.city === p.city).map((q) => [q, dist([p.lat, p.lng], [q.lat, q.lng])]).sort((a, b) => a[1] - b[1]).slice(0, 4);
   const tags = (p.isNew ? '<span class="tag new">New in 2027</span>' : '') + (p.award ? `<span class="tag">${esc(p.award)}</span>` : '') + p.tags.map((g) => `<span class="tag">${esc(dishLabel(g))}</span>`).join('');
-  return heroHTML(p)
-    + `<div class="dbody"><h2 id="dName">${esc(p.name)}</h2><p class="gr dgr">${grHTML(G.get(p.id))}</p>`
-    + (D ? `<p class="dd">${glyph(p.d, 'g')}${esc(D.l)}</p>` : '')
-    + `<p class="meta">${smetaHTML(p, G.get(p.id))}</p>`
-    + `<p class="st dst">${stHTML(status(p, t))}</p>`
+  const meta = [priceTxt(p.price), esc(p.cu), esc(p.area)].filter(Boolean).join(' · ');
+  return `<div class="dtop"><button type="button" class="round" id="dBack" aria-label="Back to the list">${ic('back')}</button>`
+    + `<button type="button" class="round" id="dSave" aria-pressed="${k.s}" aria-label="${k.s ? 'Saved' : 'Save'}"><span class="c">${ic(k.s ? 'heart' : 'heartO')}</span></button></div>`
+    + `<div class="dbody">`
+    + (D ? `<p class="eyebrow">${glyph(p.d, 'g')}${esc(D.l)}</p>` : '')
+    + `<h2 id="dName">${esc(p.name)}</h2><p class="meta">${meta}</p><p class="st dst">${stHTML(status(p, t))}</p>`
     + (tags ? `<p class="tags">${tags}</p>` : '')
-    + `<div class="rbtns"><a class="rb pri" data-gm href="${esc(gmLink(p, G.get(p.id)))}" ${ext}><span class="c">${ic('place')}</span>Google Maps</a>`
-    + `<a class="rb" href="${esc(wazeURL(p))}" ${ext}><span class="c">${ic('car')}</span>Waze</a>`
-    + (tel ? `<a class="rb" href="tel:${esc(tel)}"><span class="c">${ic('phone')}</span>Call</a>` : `<span class="rb off"><span class="c">${ic('phone')}</span>No phone</span>`)
-    + `<button type="button" class="rb" id="dSave" aria-pressed="${k.s}"><span class="c">${ic(k.s ? 'heart' : 'heartO')}</span><span class="l">${k.s ? 'Saved' : 'Save'}</span></button>`
-    + `</div><div class="rows">`
-    + `<div class="row">${ic('placeO')}<p class="sel" id="dAddr">${esc(full)}</p><button type="button" class="cp" id="dCopy">Copy</button></div>`
-    + `<div class="row">${ic('clock')}<div><p class="dst">${stHTML(status(p, t))}</p>${hrs}</div></div>`
-    + (tel ? `<div class="row">${ic('phoneO')}<p class="sel"><a href="tel:${esc(tel)}">${esc(p.tel)}</a></p></div>` : '')
-    + `<div class="row">${ic('fork')}<p>${p.resv ? 'Takes reservations' : 'Doesn’t take reservations'}</p></div>`
-    + (p.d && p.slug ? `<a class="row" href="${esc(michURL(p))}" ${ext}>${ic('book')}<p>MICHELIN Guide page</p>${ic('ext')}</a>` : '')
-    + `</div>`
+    + `<div class="dacts"><a class="btn pri" href="${esc(gmLink(p))}" ${ext}>${ic('place')}Google Maps</a>`
+    + (tel ? `<a class="btn" href="tel:${esc(tel)}">${ic('phone')}Call</a>` : '') + `</div>`
+    + (pan ? gPanelHTML(p) : '') + ilistHTML(p, pan)
+    + (gOff ? '' : `<div class="blk"><h3>Location</h3><div class="ph map tall"><iframe src="${esc(embedURL(p))}" loading="lazy" title="Map of ${esc(p.name)}" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></div>`)
     + `<div class="blk"><h3><label for="dNote">My note</label></h3><textarea id="dNote" maxlength="2000" placeholder="What to order, where to park, who to bring">${esc(k.n)}</textarea><p class="hint" id="dNoteS"></p></div>`
     + `<button type="button" class="wide" id="dBeen" aria-pressed="${k.v}">${ic(k.v ? 'chk' : 'chkO')}<span class="l">${k.v ? 'Been here' : 'Mark as been here'}</span></button>`
     + (near.length ? `<div class="blk"><h3>Nearby <small>straight-line distance</small></h3><ul class="near">${near.map(([q, m]) => `<li><a href="#p${q.id}" data-near="${q.id}"><span><span class="nm">${esc(q.name)}</span><small>${metaHTML(q)}</small></span><em>${fmtD(m)}</em><span class="pic">${ill(q.kind)}</span></a></li>`).join('')}</ul></div>` : '')
     + `</div>`;
+}
+let gpErrs = 0;
+function gpFallback() {
+  const w = sheet.querySelector('#gWrap'), l = sheet.querySelector('.ilist'), p = byId.get(S.cur);
+  if (w) w.remove();
+  if (l && p) l.outerHTML = ilistHTML(p, false);
+}
+function gpFail() { gpOff = true; gpFallback(); }
+function gPanelInit() {
+  const w = sheet.querySelector('#gWrap');
+  if (!w) return;
+  const el = w.firstElementChild, id = S.cur;
+  let done = false, tm = 0;
+  const end = (ok) => {
+    if (done) return;
+    done = true;
+    clearTimeout(tm);
+    if (S.cur !== id || !w.isConnected) return;
+    if (ok) { gpErrs = 0; w.classList.add('ok'); return; }
+    if (++gpErrs >= 2) gpOff = true;
+    gpFallback();
+  };
+  tm = setTimeout(() => end(!!el.place), 15000);
+  el.addEventListener('gmp-load', () => end(true), { once: true });
+  el.addEventListener('gmp-error', () => end(false), { once: true });
+  gLib().catch(() => end(false));
 }
 function openSheet(p) {
   flushNote();
@@ -1243,6 +1377,7 @@ function openSheet(p) {
   closeTime();
   S.cur = p.id;
   sheet.innerHTML = sheetHTML(p);
+  gPanelInit();
   gQueue(p.id);
   sheet.hidden = false;
   scrim.classList.add('on');
@@ -1309,7 +1444,7 @@ function refreshSheetMarks() {
   if (!S.cur) return;
   const k = pick(S.cur);
   const b = $('#dSave');
-  if (b) { b.setAttribute('aria-pressed', k.s); b.querySelector('.c').innerHTML = ic(k.s ? 'heart' : 'heartO'); b.querySelector('.l').textContent = k.s ? 'Saved' : 'Save'; }
+  if (b) { b.setAttribute('aria-pressed', k.s); b.setAttribute('aria-label', k.s ? 'Saved' : 'Save'); b.querySelector('.c').innerHTML = ic(k.s ? 'heart' : 'heartO'); }
   const v = $('#dBeen');
   if (v) { v.setAttribute('aria-pressed', k.v); v.innerHTML = ic(k.v ? 'chk' : 'chkO') + `<span class="l">${k.v ? 'Been here' : 'Mark as been here'}</span>`; }
   const n = $('#dNote');
@@ -1333,7 +1468,7 @@ function afterPick(id) {
   if (S.view === 'saved' || S.view === 'been') { renderHead(); renderList(); }
   else {
     const c = listEl.querySelector(`[data-id="${id}"]`);
-    if (c) { c.outerHTML = cardHTML(byId.get(id), at()); gWatch(); }
+    if (c) patchCard(c, byId.get(id));
     if (S.view === 'home') renderHome();
   }
   if (isOpen(drawer)) renderDrawer();
@@ -1473,7 +1608,7 @@ window.addEventListener('scroll', () => { $('#bar').classList.toggle('sh', windo
 const barObs = new ResizeObserver(() => document.documentElement.style.setProperty('--barH', $('#bar').offsetHeight + 'px'));
 barObs.observe($('#bar'));
 
-function tick() { if (S.when) return; if (S.open) renderList(); else refreshStatuses(); }
+function tick() { if (S.when) return; if (S.open && vis().map((p) => p.id).join() !== lastVis) renderList(); else refreshStatuses(); }
 setInterval(tick, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 
