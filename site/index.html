@@ -1503,7 +1503,7 @@ function sheetHTML(p) {
     + `<h2 id="dName">${esc(p.name)}</h2><p class="meta">${meta}</p><p class="st dst">${stHTML(status(p, t))}</p>`
     + (tags ? `<p class="tags">${tags}</p>` : '') + lnoteHTML(p)
     + `<div class="dacts"><a class="btn pri" href="${esc(gmLink(p))}" ${ext}>${ic('place')}Google Maps</a>`
-    + (tel ? `<a class="btn" href="tel:${esc(tel)}">${ic('phone')}Call</a>` : '') + `</div>` + lbtnHTML(p)
+    + `</div>` + lbtnHTML(p)
     + (pan ? gPanelHTML(p) : '') + ilistHTML(p, pan)
     + (gOff ? '' : `<div class="blk"><h3>Location</h3><div class="ph map tall"><iframe src="${esc(embedURL(p))}" loading="lazy" title="Map of ${esc(p.name)}" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div></div>`)
     + `<div class="blk"><h3><label for="dNote">My note</label></h3><textarea id="dNote" maxlength="2000" placeholder="What to order, where to park, who to bring">${esc(k.n)}</textarea><p class="hint" id="dNoteS"></p></div>`
